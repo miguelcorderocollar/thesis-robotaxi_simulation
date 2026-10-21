@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, REGIONS } from "./data";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import {
+  DEFAULT_CONFIG,
+  DEPLOYMENT_DATES,
+  HISTORICAL_PRODUCTION,
+  PRODUCTION_2021_TOTAL,
+  REGIONS,
+} from "./data";
 import { runSimulation, validateConfig } from "./simulation";
 import type { SimulationConfig } from "./types";
+
+function readCsv(fileName: string): string[][] {
+  const path = fileURLToPath(new URL(`../../legacy/data/${fileName}`, import.meta.url));
+  return readFileSync(path, "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.split(",").map((field) => field.trim()));
+}
 
 function testConfig(overrides: Partial<SimulationConfig> = {}): SimulationConfig {
   const generalInputs = { ...DEFAULT_CONFIG.generalInputs, ...(overrides.generalInputs ?? {}) };
@@ -32,6 +48,40 @@ function testConfig(overrides: Partial<SimulationConfig> = {}): SimulationConfig
 describe("browser simulation engine", () => {
   it("accepts the reference configuration", () => {
     expect(validateConfig(testConfig())).toEqual([]);
+  });
+
+  it("keeps deployment defaults identical to the thesis CSV", () => {
+    const [header, ...rows] = readCsv("robotaxi_deployment_date.csv");
+    expect(header).toEqual(["", "Min", "Bear", "Bull", "Max"]);
+    const csvDefaults = Object.fromEntries(
+      rows.map(([region, min, bear, bull, max]) => [
+        region,
+        { min, bear, bull, max },
+      ]),
+    );
+
+    expect(DEPLOYMENT_DATES).toEqual(csvDefaults);
+    expect(DEFAULT_CONFIG.deploymentDates).toEqual(csvDefaults);
+  });
+
+  it("keeps historical fleet basis equal to the summed production CSV", () => {
+    const [header, ...rows] = readCsv("tesla_production_history.csv");
+    const regions = header.slice(1, -1);
+    const yearlyProduction = rows.map((row) =>
+      Object.fromEntries(
+        header.slice(1).map((region, index) => [region, Number(row[index + 1])]),
+      ),
+    );
+    const historicalSums = Object.fromEntries(
+      regions.map((region) => [
+        region,
+        yearlyProduction.reduce((sum, row) => sum + Number(row[region]), 0),
+      ]),
+    );
+    const production2021 = yearlyProduction.at(-1)!;
+
+    expect(HISTORICAL_PRODUCTION).toEqual(historicalSums);
+    expect(PRODUCTION_2021_TOTAL).toBe(production2021.Total);
   });
 
   it("keeps every notebook input range and impact output available", () => {

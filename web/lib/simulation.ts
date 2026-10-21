@@ -1,12 +1,15 @@
 import {
   GROWTH_BY_YEAR,
   HISTORICAL_PRODUCTION,
+  IMPACT_CONFIG,
+  INPUT_RANGES,
   PRODUCTION_2021_TOTAL,
   REGIONS,
   VMT_JUNE_ROLLING_MEAN,
   YEARS,
 } from "./data";
 import type {
+  DeploymentRange,
   DistributionRange,
   Region,
   ScenarioSeries,
@@ -157,7 +160,21 @@ function constantSeries(values: Float64Array, years: number[]): ScenarioSeries {
 
 function parseNotebookDate(value: string): number {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
-  if (match) return Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+  if (match) {
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const timestamp = Date.UTC(year, month - 1, day);
+    const date = new Date(timestamp);
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw new Error(`Invalid deployment date: ${value}`);
+    }
+    return timestamp;
+  }
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) throw new Error(`Invalid deployment date: ${value}`);
   return timestamp;
@@ -394,33 +411,221 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
   };
 }
 
-function dateIsOrdered(range: SimulationConfig["deploymentDates"][Region]): boolean {
-  const values = [range.min, range.bear, range.bull, range.max].map(parseNotebookDate);
-  return values.every((value, index) => index === 0 || values[index - 1] <= value);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function rangeIsOrdered(range: DistributionRange): boolean {
-  return range.min <= range.bear && range.bear <= range.bull && range.bull <= range.max;
+function rangeIsOrdered(value: unknown): value is DistributionRange {
+  if (!isRecord(value)) return false;
+  const values = [value.min, value.bear, value.bull, value.max];
+  if (!values.every((entry) => typeof entry === "number" && Number.isFinite(entry))) {
+    return false;
+  }
+  const [min, bear, bull, max] = values as number[];
+  return min <= bear && bear <= bull && bull <= max;
+}
+
+function dateIsOrdered(value: unknown): value is DeploymentRange {
+  if (!isRecord(value)) return false;
+  const dates = [value.min, value.bear, value.bull, value.max];
+  if (!dates.every((entry) => typeof entry === "string")) return false;
+  try {
+    const timestamps = (dates as string[]).map(parseNotebookDate);
+    return timestamps.every(
+      (entry, index) => index === 0 || timestamps[index - 1] <= entry,
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validateRangeRecord(
+  value: unknown,
+  keys: readonly string[],
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} must be an object.`);
+    return;
+  }
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) {
+      errors.push(`${path}.${key} is missing.`);
+    } else if (!rangeIsOrdered(value[key])) {
+      errors.push(`${path}.${key} assumptions must be finite and ordered.`);
+    }
+  }
+}
+
+function validateNumericRecord(
+  value: unknown,
+  requiredKeys: readonly string[],
+  allowedKeys: readonly string[],
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} must be an object of finite numbers.`);
+    return;
+  }
+  for (const key of requiredKeys) {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) {
+      errors.push(`${path}.${key} is missing.`);
+    }
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    if (!allowedKeys.includes(key)) {
+      errors.push(`${path}.${key} is not a supported setting.`);
+    } else if (typeof entry !== "number" || !Number.isFinite(entry)) {
+      errors.push(`${path}.${key} must be a finite number.`);
+    }
+  }
+}
+
+function validateImpact(value: unknown, errors: string[]): void {
+  if (!isRecord(value)) {
+    errors.push("impact must be an object.");
+    return;
+  }
+  for (const [key, expected] of Object.entries(IMPACT_CONFIG)) {
+    if (!(key in value)) {
+      errors.push(`impact.${key} is missing.`);
+      continue;
+    }
+    const actual = value[key];
+    if (typeof expected === "number") {
+      if (typeof actual !== "number" || !Number.isFinite(actual)) {
+        errors.push(`impact.${key} must be a finite number.`);
+      }
+    } else if (key === "co2PerMile") {
+      if (!isRecord(actual)) {
+        errors.push("impact.co2PerMile must be an object keyed by region.");
+      } else {
+        for (const region of Object.keys(IMPACT_CONFIG.co2PerMile)) {
+          const entry = actual[region];
+          if (!isRecord(entry)) {
+            errors.push(`impact.co2PerMile.${region} must contain ice and ev values.`);
+            continue;
+          }
+          for (const vehicle of ["ice", "ev"] as const) {
+            if (typeof entry[vehicle] !== "number" || !Number.isFinite(entry[vehicle])) {
+              errors.push(`impact.co2PerMile.${region}.${vehicle} must be a finite number.`);
+            }
+          }
+        }
+      }
+    } else {
+      const requiredKeys = key === "co2Produced" ? Object.keys(IMPACT_CONFIG.co2Produced) : [];
+      validateNumericRecord(actual, requiredKeys, REGIONS, `impact.${key}`, errors);
+    }
+  }
+  for (const key of Object.keys(value)) {
+    if (!(key in IMPACT_CONFIG)) errors.push(`impact.${key} is not a supported setting.`);
+  }
 }
 
 export function validateConfig(config: SimulationConfig): string[] {
   const errors: string[] = [];
-  const regionalTotal = Object.values(config.regionalShares).reduce((sum, value) => sum + value, 0);
-  if (Math.abs(regionalTotal - 1) > 0.01) errors.push("Regional shares must sum to 100%.");
-  if (config.numSimulations < 50) errors.push("Use at least 50 Monte Carlo draws.");
-  if (config.numSimulations > 5000) errors.push("Use no more than 5,000 Monte Carlo draws in the browser.");
-  if (config.yearsToSimulate < 2022 || config.yearsToSimulate > 2050) errors.push("Simulation end year must be between 2022 and 2050.");
-  if (!rangeIsOrdered(config.growth)) errors.push("Growth assumptions must be ordered from minimum to maximum.");
-  for (const [key, range] of Object.entries(config.generalInputs ?? {})) if (!rangeIsOrdered(range)) errors.push(`${key} assumptions are not ordered.`);
-  for (const [year, range] of Object.entries(config.growthByYear ?? {})) if (!rangeIsOrdered(range)) errors.push(`Growth assumptions for ${year} are not ordered.`);
-  for (const region of REGIONS) {
-    try {
-      if (!dateIsOrdered(config.deploymentDates[region])) errors.push(`${region} deployment dates are not ordered.`);
-    } catch {
-      errors.push(`${region} deployment dates are invalid.`);
+  if (!isRecord(config)) return ["Configuration must be an object."];
+
+  const scalarKeys = [
+    "yearsToSimulate",
+    "numSimulations",
+    "seed",
+    "daysPerWeek",
+    "hoursPerDay",
+    "milesPerHour",
+    "occupancyPct",
+    "networkParticipation",
+    "carLifespan",
+    "pricePerMile",
+    "pricePerMileAsia",
+    "platformFee",
+    "costsPerMile",
+  ];
+  for (const key of scalarKeys) {
+    if (typeof config[key as keyof SimulationConfig] !== "number" || !Number.isFinite(config[key as keyof SimulationConfig])) {
+      errors.push(`${key} must be a finite number.`);
     }
-    if (!rangeIsOrdered(config.regionalDistribution[region])) errors.push(`${region} production distribution is not ordered.`);
   }
-  if (config.vmt?.arimaOrder.join(",") !== "1,1,1") errors.push("The notebook VMT forecast supports ARIMA order [1, 1, 1].");
+  if (!Number.isSafeInteger(config.yearsToSimulate)) {
+    errors.push("Simulation end year must be a whole number.");
+  } else if (config.yearsToSimulate < 2022 || config.yearsToSimulate > 2050) {
+    errors.push("Simulation end year must be between 2022 and 2050.");
+  }
+  if (!Number.isSafeInteger(config.numSimulations)) {
+    errors.push("Monte Carlo draws must be a whole number.");
+  } else if (config.numSimulations < 50) {
+    errors.push("Use at least 50 Monte Carlo draws.");
+  } else if (config.numSimulations > 5000) {
+    errors.push("Use no more than 5,000 Monte Carlo draws in the browser.");
+  }
+  if (!Number.isSafeInteger(config.seed)) errors.push("seed must be a whole number.");
+
+  if (!rangeIsOrdered(config.growth)) {
+    errors.push("Growth assumptions must be finite and ordered from minimum to maximum.");
+  }
+  validateRangeRecord(config.generalInputs, Object.keys(INPUT_RANGES), "generalInputs", errors);
+  validateRangeRecord(config.regionalDistribution, REGIONS, "regionalDistribution", errors);
+
+  if (!isRecord(config.growthByYear)) {
+    errors.push("growthByYear must be an object keyed by year.");
+  } else {
+    for (const [year, range] of Object.entries(config.growthByYear)) {
+      if (!/^\d{4}$/.test(year) || Number(year) < 2022 || Number(year) > 2050) {
+        errors.push(`growthByYear.${year} must use a year from 2022 to 2050.`);
+      }
+      if (!rangeIsOrdered(range)) {
+        errors.push(`Growth assumptions for ${year} must be finite and ordered.`);
+      }
+    }
+  }
+
+  if (!isRecord(config.regionalShares)) {
+    errors.push("regionalShares must be an object keyed by region.");
+  } else {
+    let total = 0;
+    let complete = true;
+    for (const region of REGIONS) {
+      const value = config.regionalShares[region];
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        errors.push(`regionalShares.${region} must be a finite number.`);
+        complete = false;
+      } else {
+        if (value < 0 || value > 1) errors.push(`regionalShares.${region} must be between 0 and 1.`);
+        total += value;
+      }
+    }
+    if (complete && Math.abs(total - 1) > 0.01) {
+      errors.push("Regional shares must sum to 100%.");
+    }
+  }
+
+  if (!isRecord(config.deploymentDates)) {
+    errors.push("deploymentDates must be an object keyed by region.");
+  } else {
+    for (const region of REGIONS) {
+      if (!dateIsOrdered(config.deploymentDates[region])) {
+        errors.push(`${region} deployment dates must be valid and ordered.`);
+      }
+    }
+  }
+
+  validateImpact(config.impact, errors);
+  if (!isRecord(config.vmt)) {
+    errors.push("vmt must be an object.");
+  } else {
+    if (typeof config.vmt.enabled !== "boolean") errors.push("vmt.enabled must be a boolean.");
+    if (
+      !Array.isArray(config.vmt.arimaOrder) ||
+      config.vmt.arimaOrder.length !== 3 ||
+      !config.vmt.arimaOrder.every((value) => Number.isSafeInteger(value))
+    ) {
+      errors.push("vmt.arimaOrder must contain three integers.");
+    } else if (config.vmt.arimaOrder.join(",") !== "1,1,1") {
+      errors.push("The notebook VMT forecast supports ARIMA order [1, 1, 1].");
+    }
+  }
   return errors;
 }

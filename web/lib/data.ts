@@ -55,42 +55,42 @@ export const REGIONAL_DISTRIBUTION: Record<Region, DistributionRange> = {
 
 export const DEPLOYMENT_DATES: Record<Region, DeploymentRange> = {
   USA: {
-    min: "01/01/2027",
-    bear: "01/07/2027",
-    bull: "01/01/2028",
+    min: "01/09/2022",
+    bear: "01/07/2023",
+    bull: "01/10/2024",
     max: "01/01/2029",
   },
   Canada: {
-    min: "01/04/2027",
-    bear: "01/10/2027",
-    bull: "01/04/2028",
-    max: "01/01/2030",
+    min: "01/03/2023",
+    bear: "01/10/2023",
+    bull: "01/12/2024",
+    max: "01/01/2029",
   },
   Europe: {
-    min: "01/07/2027",
-    bear: "01/01/2028",
-    bull: "01/07/2028",
+    min: "01/08/2023",
+    bear: "01/08/2024",
+    bull: "01/12/2025",
     max: "01/01/2030",
   },
   China: {
-    min: "01/04/2027",
-    bear: "01/01/2028",
-    bull: "01/10/2028",
+    min: "01/03/2023",
+    bear: "01/12/2023",
+    bull: "01/02/2025",
     max: "01/01/2030",
   },
   "APAC excl China": {
-    min: "01/10/2027",
-    bear: "01/04/2028",
-    bull: "01/01/2029",
-    max: "01/01/2031",
+    min: "01/08/2023",
+    bear: "01/05/2024",
+    bull: "01/08/2025",
+    max: "01/01/2030",
   },
 };
 
 export const HISTORICAL_PRODUCTION: Record<Region, number> = {
-  USA: 915338,
+  USA: 965338,
   Canada: 86040,
-  Europe: 471849,
-  China: 511293,
+  Europe: 441849,
+  China: 481293,
   "APAC excl China": 99470,
 };
 
