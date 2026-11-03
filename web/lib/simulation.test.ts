@@ -45,6 +45,19 @@ function testConfig(overrides: Partial<SimulationConfig> = {}): SimulationConfig
   };
 }
 
+function constantRange(value: number) {
+  return { min: value, bear: value, bull: value, max: value };
+}
+
+function hasOnlyFiniteNumbers(value: unknown): boolean {
+  if (typeof value === "number") return Number.isFinite(value);
+  if (Array.isArray(value)) return value.every(hasOnlyFiniteNumbers);
+  if (value && typeof value === "object") {
+    return Object.values(value).every(hasOnlyFiniteNumbers);
+  }
+  return true;
+}
+
 describe("browser simulation engine", () => {
   it("accepts the reference configuration", () => {
     expect(validateConfig(testConfig())).toEqual([]);
@@ -104,6 +117,195 @@ describe("browser simulation engine", () => {
       },
     });
     expect(validateConfig(invalid)).toHaveLength(2);
+  });
+
+  it("rejects zero divisors and regional-share ranges that can divide by zero", () => {
+    const defaultInputs = DEFAULT_CONFIG.generalInputs;
+    const defaultImpact = DEFAULT_CONFIG.impact;
+    const cases: Array<{
+      name: string;
+      config: SimulationConfig;
+      message: string;
+    }> = [
+      {
+        name: "speed",
+        config: testConfig({
+          generalInputs: {
+            ...defaultInputs,
+            "Miles/hour": constantRange(0),
+          },
+        }),
+        message: "Miles/hour assumptions must have a strictly positive minimum",
+      },
+      {
+        name: "regional distribution",
+        config: testConfig({
+          regionalDistribution: {
+            ...DEFAULT_CONFIG.regionalDistribution,
+            USA: constantRange(0),
+          },
+        }),
+        message: "USA production-share assumptions must have a strictly positive minimum",
+      },
+      {
+        name: "fuel economy",
+        config: testConfig({
+          impact: { ...defaultImpact, usaMpg: 0 },
+        }),
+        message: "impact.usaMpg must be greater than zero",
+      },
+      {
+        name: "average miles per car",
+        config: testConfig({
+          impact: { ...defaultImpact, avgMilesCar: 0 },
+        }),
+        message: "impact.avgMilesCar must be greater than zero",
+      },
+      {
+        name: "hours per year",
+        config: testConfig({
+          impact: { ...defaultImpact, hoursInYear: 0 },
+        }),
+        message: "impact.hoursInYear must be greater than zero",
+      },
+      ...(["USA", "Europe", "China"] as const).map((region) => ({
+        name: `${region} CO₂ baseline`,
+        config: testConfig({
+          impact: {
+            ...defaultImpact,
+            co2Produced: { ...defaultImpact.co2Produced, [region]: 0 },
+          },
+        }),
+        message: `impact.co2Produced.${region} must be greater than zero`,
+      })),
+      {
+        name: "USA ICE emissions intensity",
+        config: testConfig({
+          impact: {
+            ...defaultImpact,
+            co2PerMile: {
+              ...defaultImpact.co2PerMile,
+              USA: { ...defaultImpact.co2PerMile.USA, ice: 0 },
+            },
+          },
+        }),
+        message: "impact.co2PerMile.USA.ice must be greater than zero",
+      },
+    ];
+
+    for (const testCase of cases) {
+      const errors = validateConfig(testCase.config);
+      expect(
+        errors.some((error) => error.includes(testCase.message)),
+        testCase.name,
+      ).toBe(true);
+    }
+  });
+
+  it("enforces physical operating bounds without adding a speed cap", () => {
+    const boundedInputs = [
+      ["Hours/day", 0, 24],
+      ["Days/week", 0, 7],
+      ["Network Participation", 0, 1],
+      ["% ocupacy", 0, 1],
+      ["Platform fee", 0, 1],
+    ] as const;
+
+    for (const [key, minimum, maximum] of boundedInputs) {
+      const original = DEFAULT_CONFIG.generalInputs[key];
+      for (const [endpoint, invalidValue] of [
+        ["min", minimum - 0.1],
+        ["max", maximum + 0.1],
+      ] as const) {
+        const invalidRange = { ...original, [endpoint]: invalidValue };
+        const invalid = testConfig({
+          generalInputs: {
+            ...DEFAULT_CONFIG.generalInputs,
+            [key]: invalidRange,
+          },
+        });
+        expect(validateConfig(invalid)).toContain(
+          `${key} assumptions must stay between ${minimum} and ${maximum}.`,
+        );
+      }
+    }
+
+    const boundaryConfig = testConfig({
+      generalInputs: {
+        ...DEFAULT_CONFIG.generalInputs,
+        "Hours/day": { min: 0, bear: 0, bull: 24, max: 24 },
+        "Days/week": { min: 0, bear: 0, bull: 7, max: 7 },
+        "Network Participation": constantRange(0),
+        "% ocupacy": constantRange(0),
+        "Platform fee": { min: 0, bear: 0, bull: 1, max: 1 },
+        "Miles/hour": { min: 0.01, bear: 13, bull: 17, max: 1000 },
+      },
+    });
+    expect(validateConfig(boundaryConfig)).toEqual([]);
+  });
+
+  it("keeps zero participation, zero occupancy, and zero-cost runs valid and finite", () => {
+    const baseInputs = DEFAULT_CONFIG.generalInputs;
+    const runSettings = { numSimulations: 50, yearsToSimulate: 2022 };
+    const scenarios = [
+      {
+        name: "zero participation",
+        config: testConfig({
+          ...runSettings,
+          generalInputs: {
+            ...baseInputs,
+            "Network Participation": constantRange(0),
+          },
+        }),
+        expectZeroMiles: true,
+      },
+      {
+        name: "zero occupancy",
+        config: testConfig({
+          ...runSettings,
+          generalInputs: { ...baseInputs, "% ocupacy": constantRange(0) },
+        }),
+        expectZeroMiles: true,
+      },
+      {
+        name: "zero operating cost",
+        config: testConfig({
+          ...runSettings,
+          generalInputs: { ...baseInputs, "Costs/Mile": constantRange(0) },
+        }),
+        expectZeroMiles: false,
+      },
+    ];
+
+    for (const scenario of scenarios) {
+      expect(validateConfig(scenario.config), scenario.name).toEqual([]);
+      const result = runSimulation(scenario.config);
+      expect(hasOnlyFiniteNumbers(result), scenario.name).toBe(true);
+      if (scenario.expectZeroMiles) {
+        expect(result.robotaxiMiles.average).toEqual([0]);
+        expect(result.pollutionSavings.average).toEqual([0]);
+        expect(result.displacementCoefficient.every((value) => value === 0)).toBe(true);
+      }
+    }
+  });
+
+  it("preserves valid signed emissions outputs when EV intensity exceeds ICE", () => {
+    const config = testConfig({
+      impact: {
+        ...DEFAULT_CONFIG.impact,
+        co2PerMile: {
+          USA: { ice: 100, ev: 200 },
+          Europe: { ice: 100, ev: 200 },
+          China: { ice: 100, ev: 200 },
+        },
+      },
+    });
+
+    expect(validateConfig(config)).toEqual([]);
+    const result = runSimulation(config);
+    expect(result.co2Saved.average.some((value) => value < 0)).toBe(true);
+    expect(result.pollutionSavings.average.some((value) => value < 0)).toBe(true);
+    expect(hasOnlyFiniteNumbers(result)).toBe(true);
   });
 
   it("is deterministic for a fixed seed", () => {

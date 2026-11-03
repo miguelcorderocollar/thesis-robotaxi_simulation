@@ -7,9 +7,14 @@ export const metadata: Metadata = {
   icons: { icon: "/uncertainty-mark.svg" },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preload" as="image" href="/robotaxi-outline.svg" />
+      </head>
       <body>{children}</body>
     </html>
   );

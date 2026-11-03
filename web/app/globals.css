@@ -192,7 +192,7 @@ select {
   font-size: 13px;
   padding-right: 24px;
 }
-.preset-select select {
+.preset-select .select-trigger {
   width: 100%;
 }
 .simple-fields {
@@ -323,7 +323,7 @@ input[type="range"] {
   min-width: 0;
   width: min(450px, 100%);
 }
-.metric-select select {
+.metric-select .select-trigger {
   width: 100%;
   font-size: clamp(14px, 1.3vw, 17px);
   background: transparent;
@@ -335,7 +335,7 @@ input[type="range"] {
   font-size: 12px;
   color: var(--muted);
 }
-.reporting-year select {
+.reporting-year .select-trigger {
   width: 90px;
 }
 .completed-result {
@@ -505,6 +505,30 @@ html[data-input="keyboard"] .status-copy {
 .chart-definition p {
   margin: 0 0 12px;
 }
+.regional-display {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: var(--raised);
+  padding: 4px;
+  margin: 0 0 24px;
+  border-radius: 6px;
+}
+.regional-display button {
+  background: transparent;
+  border: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: var(--muted);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.regional-display button[aria-pressed="true"] {
+  background: #363030;
+  color: #fff;
+}
 .regional-bars {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -613,17 +637,83 @@ thead {
 }
 .loading-panel {
   display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
   gap: 24px;
-  min-height: 184px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 10px;
-  padding: 24px;
+  min-height: 440px;
+  padding: 40px 28px;
   margin: 0 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
-/* Reruns share the toolbar, preserving the completed chart's position. */
+.loading-copy {
+  min-width: 0;
+  text-align: center;
+}
+.loading-copy p {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.run-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.loading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.loading-actions .text-button {
+  font-size: 12px;
+}
+.loading-visual {
+  width: min(560px, 100%);
+}
+.loading-car {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 1848 / 559;
+}
+.loading-car img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) brightness(4);
+  opacity: 0.65;
+}
+.loading-car-scan {
+  position: absolute;
+  inset: 0;
+  mask: url("/robotaxi-outline.svg") center / contain no-repeat;
+  -webkit-mask: url("/robotaxi-outline.svg") center / contain no-repeat;
+  overflow: hidden;
+}
+.loading-car-scan span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ff8585 50%, transparent);
+  animation: car-scan 1800ms linear infinite;
+}
+@keyframes car-scan {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+.loading-car[data-paused] .loading-car-scan span,
+.loading-car[data-hidden] .loading-car-scan span,
+.loading-car[data-offscreen] .loading-car-scan span {
+  animation-play-state: paused;
+}
+/* Reruns share the toolbar and leave the completed result in place. */
 .loading-panel.compact {
+  flex-direction: row;
   border: 0;
   padding: 0;
   margin: 0;
@@ -639,58 +729,6 @@ thead {
 }
 .loading-panel.compact .loading-actions {
   width: auto;
-}
-.loading-copy {
-  flex: 1;
-  min-width: 0;
-}
-.loading-copy p {
-  font-size: 13px;
-  margin: 0 0 6px;
-}
-.run-meta {
-  color: var(--muted);
-  font-size: 11px;
-}
-.loading-actions {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.loading-actions .text-button {
-  font-size: 11px;
-}
-.loading-visual {
-  width: 180px;
-  max-width: 36%;
-  flex-shrink: 0;
-  aspect-ratio: 3;
-}
-.loading-visual .halftone-car {
-  width: 100%;
-  max-width: none;
-}
-.halftone-car {
-  position: relative;
-  width: 180px;
-  max-width: 36%;
-  aspect-ratio: 3;
-}
-.halftone-car img,
-.halftone-car canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.halftone-car img {
-  opacity: 0.45;
-}
-.halftone-car canvas {
-  opacity: 0;
-  background: var(--surface);
 }
 .owner-histograms {
   display: grid;
@@ -870,8 +908,17 @@ html[data-input="keyboard"] .app-dialog::backdrop {
 .advanced-field .number-field {
   margin: 0;
 }
-.advanced-field .number-group {
+.range-fields .number-group {
   width: 100%;
+}
+.nested-fields > .advanced-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 200px);
+  align-items: center;
+  gap: 24px;
+}
+.nested-fields > .advanced-field > label {
+  margin: 0;
 }
 .advanced-field label {
   display: block;
@@ -900,13 +947,14 @@ html[data-input="keyboard"] .app-dialog::backdrop {
 }
 .number-group {
   display: flex;
-  width: 280px;
+  position: relative;
+  width: 200px;
   max-width: 100%;
 }
 .number-group input {
   width: 100%;
   min-width: 0;
-  text-align: center;
+  text-align: left;
   border-radius: 0;
   appearance: textfield;
   -moz-appearance: textfield;
@@ -928,6 +976,142 @@ html[data-input="keyboard"] .app-dialog::backdrop {
 .number-group button:last-child {
   border-left: 0;
   border-radius: 0 6px 6px 0;
+}
+.plain-number input {
+  border-radius: 6px;
+}
+.number-group[data-unit] input {
+  padding-right: 32px;
+}
+.input-unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+.has-stepper {
+  width: 240px;
+}
+.has-stepper input {
+  text-align: center;
+}
+.run-settings {
+  max-width: 600px;
+}
+.run-settings .number-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.run-settings .number-field > label {
+  margin: 0;
+}
+.select-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.select-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.select-positioner {
+  z-index: 40;
+  outline: 0;
+}
+.select-popup {
+  width: var(--anchor-width);
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: #171717;
+  color: #eee;
+  box-shadow: 0 12px 32px #0008;
+  overflow: hidden;
+  transform-origin: var(--transform-origin);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.select-popup[data-starting-style],
+.select-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.select-list {
+  overflow-y: auto;
+  max-height: min(540px, calc(var(--available-height) - 12px));
+  padding: 6px;
+  overscroll-behavior: contain;
+  scrollbar-color: #777 #171717;
+}
+.select-group-label {
+  color: var(--muted);
+  padding: 10px 10px 6px;
+  font-size: 11px;
+}
+.select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #eee;
+  outline: none;
+  cursor: pointer;
+  scroll-margin-block: 6px;
+}
+.select-item[data-highlighted] {
+  background: #303030;
+  color: #fff;
+}
+.select-item[data-selected] {
+  color: #fff;
+}
+.select-item[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.select-check {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--red-soft);
+}
+html[data-input="keyboard"] .select-popup {
+  transition: none;
+}
+html[data-input="keyboard"] .select-popup[data-starting-style] {
+  opacity: 1;
+  transform: none;
+}
+html[data-input="keyboard"] .select-popup[data-ending-style] {
+  transform: none;
 }
 .modal-footer {
   display: flex;
@@ -952,6 +1136,18 @@ html[data-input="keyboard"] .app-dialog::backdrop {
   flex-wrap: wrap;
   gap: 24px;
   margin: 24px 0;
+}
+.export-actions {
+  display: grid;
+  gap: 8px;
+}
+.export-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.export-actions .control-note:empty {
+  display: none;
 }
 .import-label {
   display: block;
@@ -1056,14 +1252,8 @@ html[data-input="keyboard"] .app-dialog::backdrop {
   .legend-hint {
     display: none;
   }
-  .loading-panel {
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 720px) {
-  .loading-visual {
-    max-width: 100%;
-  }
   .editor-content h3 {
     display: none;
   }
@@ -1117,13 +1307,13 @@ html[data-input="keyboard"] .app-dialog::backdrop {
   .metric-select {
     flex: 1 1 190px;
   }
-  .metric-select select {
+  .metric-select .select-trigger {
     font-size: 13px;
   }
   .reporting-year {
     flex-shrink: 0;
   }
-  .reporting-year select {
+  .reporting-year .select-trigger {
     width: 96px;
   }
   .reporting-year > span {
@@ -1172,22 +1362,27 @@ html[data-input="keyboard"] .app-dialog::backdrop {
     min-height: 350px;
   }
   .loading-panel {
-    gap: 16px;
-    padding: 20px;
+    min-height: 380px;
+    padding: 32px 18px;
+    gap: 24px;
   }
-  .loading-copy {
-    flex-basis: 100%;
-  }
-  .halftone-car {
-    width: 180px;
-    max-width: 100%;
+  .loading-panel.compact {
+    min-height: 44px;
+    padding: 0;
   }
   .loading-actions {
     width: 100%;
-    justify-content: space-between;
   }
-  .loading-panel.compact .loading-copy {
-    flex-basis: auto;
+  .select-item {
+    min-height: 44px;
+  }
+  .nested-fields > .advanced-field {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 150px);
+    gap: 12px;
+  }
+  .run-settings .number-field {
+    display: grid;
+    gap: 8px;
   }
   .owner-histograms {
     grid-template-columns: 1fr;
@@ -1222,7 +1417,7 @@ html[data-input="keyboard"] .app-dialog::backdrop {
     padding: 12px 18px;
     border-bottom: 1px solid var(--line);
   }
-  .editor-mobile-nav select {
+  .editor-mobile-nav .select-trigger {
     width: 100%;
   }
   .editor-content {
@@ -1256,6 +1451,16 @@ html[data-input="keyboard"] .app-dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .loading-car-scan {
+    display: none;
+  }
+  .select-popup {
+    transition: opacity 100ms var(--ease-out);
+  }
+  .select-popup[data-starting-style],
+  .select-popup[data-ending-style] {
+    transform: none;
+  }
   button,
   .primary-button > span,
   .secondary-button > span,

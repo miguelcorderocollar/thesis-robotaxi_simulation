@@ -168,6 +168,8 @@ export function NumberField({
   onChange,
   id: providedId,
   hideLabel = false,
+  controls = false,
+  unit,
 }: {
   label: string;
   value: number;
@@ -177,6 +179,8 @@ export function NumberField({
   onChange: (value: number) => void;
   id?: string;
   hideLabel?: boolean;
+  controls?: boolean;
+  unit?: string;
 }) {
   const generatedId = useId();
   const id = providedId ?? generatedId;
@@ -190,17 +194,22 @@ export function NumberField({
   return (
     <div className="number-field">
       {!hideLabel && <label htmlFor={id}>{label}</label>}
-      <div className="number-group">
-        <button
-          type="button"
-          aria-label={`Decrease ${label.toLowerCase()}`}
-          disabled={
-            !Number.isFinite(value) || (min !== undefined && value <= min)
-          }
-          onClick={() => increment(-1)}
-        >
-          −
-        </button>
+      <div
+        className={`number-group ${controls ? "has-stepper" : "plain-number"}`}
+        data-unit={unit || undefined}
+      >
+        {controls && (
+          <button
+            type="button"
+            aria-label={`Decrease ${label.toLowerCase()}`}
+            disabled={
+              !Number.isFinite(value) || (min !== undefined && value <= min)
+            }
+            onClick={() => increment(-1)}
+          >
+            −
+          </button>
+        )}
         <input
           ref={input}
           id={id}
@@ -209,18 +218,28 @@ export function NumberField({
           min={min}
           max={max}
           step={step}
+          aria-valuetext={
+            unit && Number.isFinite(value) ? `${value} ${unit}` : undefined
+          }
           onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
         />
-        <button
-          type="button"
-          aria-label={`Increase ${label.toLowerCase()}`}
-          disabled={
-            !Number.isFinite(value) || (max !== undefined && value >= max)
-          }
-          onClick={() => increment(1)}
-        >
-          +
-        </button>
+        {unit && (
+          <span className="input-unit" aria-hidden="true">
+            {unit}
+          </span>
+        )}
+        {controls && (
+          <button
+            type="button"
+            aria-label={`Increase ${label.toLowerCase()}`}
+            disabled={
+              !Number.isFinite(value) || (max !== undefined && value >= max)
+            }
+            onClick={() => increment(1)}
+          >
+            +
+          </button>
+        )}
       </div>
     </div>
   );

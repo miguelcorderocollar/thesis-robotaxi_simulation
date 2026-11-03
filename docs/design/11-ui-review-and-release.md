@@ -1,0 +1,58 @@
+# UI review and release checks
+
+3 November 2026. Branch `codex/robotaxi-ui-motion`. This review supersedes the October implementation record for controls, loading and release checks.
+
+## Objective and audience
+
+The browser app lets readers of the thesis inspect how assumptions change projected network scale, platform economics and societal outcomes. The primary task is to choose assumptions, run the model and inspect one measure at a specific year. A large result and uncertainty band deserve the most space. Model mechanics belong in optional detail and Advanced assumptions.
+
+## Corrections after visual review
+
+| Before | After | Why |
+| --- | --- | --- |
+| Native dropdown opened with unreadable white-on-white options | Dark Base UI select with grouped options, selected indicator and keyboard navigation | Makes every measure readable and selectable |
+| Fallback shares looked editable but had no effect on normal validated runs | Removed from ordinary editing; compatibility JSON field retained | Every visible control should affect the model |
+| Fractional regional shares displayed many decimal places | Regional production ranges shown in percentages | Readers can understand and edit the units |
+| Wide minus/input/plus controls on every scalar row | Compact plain numeric inputs; steppers only for horizon and draw count | Removes repeated buttons and wasted space |
+| Small car appeared after the first timer tick | Immediate vector car up to 560px wide with a pausable scan | Gives clear feedback as soon as Run is pressed |
+| Global output navigation competed with Explore controls | One measure picker beside the year control | The action and changed result stay together |
+| Regional CO₂ and GDP percentages existed only in engine output | Regional detail toggles between amounts and percentages | Exposes useful comparisons without adding primary navigation |
+| Zero divisors could create non-finite output | Configuration validation rejects zero divisors and invalid physical ranges | Invalid runs fail before starting the worker |
+
+The explanatory slogans identified by Miguel remain removed. Range semantics stay available to assistive technology and in Method. The dialog shell stays the same size across sections, with internal scrolling and persistent Close/Apply controls. A distinct uncertainty mark replaces repeated car branding.
+
+## Motion choices
+
+Emil's design engineering and animation skills guide these choices. Pointer-opened dialogs enter in 250ms and exit in 180ms. Dropdowns use a short 180ms opacity/scale transition from their trigger. Button presses use 120ms feedback. Detail expansion is interruptible. Frequently changed chart values and year selection update immediately. Keyboard input bypasses motion; reduced-motion rules remove spatial movement and the car scan. The car pauses offscreen or when the document is hidden. The simulation runs in a worker and is never artificially delayed to display animation.
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| Automated regression suite | 23 tests passed, covering original reference values, configuration parsing/round trips, presets, bounds and zero-value cases |
+| TypeScript | `npm run typecheck` passed |
+| Production build | `npm run build` passed on Next 16.4.4; explicit project roots remove the parent lockfile warning |
+| Dependency audit | `npm audit --audit-level=low`: zero vulnerabilities, including development dependencies |
+| Real production worker | 5,000 draws, 2022–2039, fixed seed: 2030 miles mean 558.4B, middle 50% 414.6B–679.7B; completed in 0.42s in the checked session |
+| Edge configuration | Imported 2022-only, 100 draws and zero participation; output was finite zero revenue; SVG contained no NaN |
+| Keyboard | Arrow/Enter selected Fleet in service through the custom popup; prior review also checked Escape and focus restoration |
+| Responsive layout | 390×844 mobile breakpoint; page client/scroll widths both 375px; modal had no horizontal overflow; section select worked inside the dialog |
+| Loading | Actual initial production run captured with car visible immediately, without the dev badge |
+| Configuration editor | JSON edit/apply exercised in production; automated serialization/import round trips pass |
+| Regional percentage views | Checked real CO₂ and GDP values; unsupported regions show Not modeled rather than zero |
+| Console | No warnings or errors in the checked production flow |
+
+## Remaining release checks and scope
+
+The native Download JSON link has a valid Blob URL and download filename, but the in-app browser did not emit a completed download event. Copy JSON reported success from the Clipboard API; the automation clipboard reader returned an empty string, so external clipboard delivery is also unverified. A regular browser download/copy check remains required before calling the release fully verified. The textarea remains editable and selectable. No production deployment was performed.
+
+The worker covers the browser simulation and its 13 selectable measures, regional detail, owner revenue and displacement distributions. This is not complete notebook presentation parity. ARIMA fit/residual diagnostics, deployment-date histograms, historical stacked charts, and regional production/retirement timelines are outside the current worker contract. Regional trajectories are represented by selected-year comparisons. The baseline [feature audit](10-feature-completeness-audit.md) details those distinctions; its hidden percentage and fallback-control findings have been resolved.
+
+Physical mobile devices and OS-level reduced-motion switching were not exercised. Responsive browser layouts and reduced-motion source rules were reviewed.
+
+## Production captures
+
+- [Readable measure dropdown](assets/ui-release-dropdown.jpg)
+- [Compact regional inputs](assets/ui-release-fields.jpg)
+- [Mobile editor](assets/ui-release-mobile.jpg)
+- [Immediate loading car](assets/ui-correction-loading.jpg)

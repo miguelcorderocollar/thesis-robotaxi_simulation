@@ -1,5 +1,7 @@
 # UI and motion implementation
 
+Historical implementation record for commit f660d8d. The [November release review](11-ui-review-and-release.md) supersedes its control, loading and verification descriptions.
+
 Implemented on `codex/robotaxi-ui-motion`, 21 October 2026. This follows the UI rethink with Miguel's correction to remove repeated explanatory text. The local production preview runs at `http://127.0.0.1:3001`.
 
 ## What changed

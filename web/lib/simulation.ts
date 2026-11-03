@@ -458,6 +458,29 @@ function validateRangeRecord(
   }
 }
 
+function validateRangeBounds(
+  value: unknown,
+  min: number,
+  max: number,
+  path: string,
+  errors: string[],
+): void {
+  if (!rangeIsOrdered(value)) return;
+  if (value.min < min || value.max > max) {
+    errors.push(`${path} assumptions must stay between ${min} and ${max}.`);
+  }
+}
+
+function validatePositiveDivisor(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (typeof value === "number" && Number.isFinite(value) && value <= 0) {
+    errors.push(`${path} must be greater than zero because the model divides by it.`);
+  }
+}
+
 function validateNumericRecord(
   value: unknown,
   requiredKeys: readonly string[],
@@ -568,6 +591,41 @@ export function validateConfig(config: SimulationConfig): string[] {
   }
   validateRangeRecord(config.generalInputs, Object.keys(INPUT_RANGES), "generalInputs", errors);
   validateRangeRecord(config.regionalDistribution, REGIONS, "regionalDistribution", errors);
+  if (isRecord(config.generalInputs)) {
+    validateRangeBounds(
+      config.generalInputs["Hours/day"],
+      0,
+      24,
+      "Hours/day",
+      errors,
+    );
+    validateRangeBounds(
+      config.generalInputs["Days/week"],
+      0,
+      7,
+      "Days/week",
+      errors,
+    );
+    for (const key of [
+      "Network Participation",
+      "% ocupacy",
+      "Platform fee",
+    ] as const) {
+      validateRangeBounds(config.generalInputs[key], 0, 1, key, errors);
+    }
+    const milesPerHour = config.generalInputs["Miles/hour"];
+    if (rangeIsOrdered(milesPerHour) && milesPerHour.min <= 0) {
+      errors.push("Miles/hour assumptions must have a strictly positive minimum because the model divides by speed.");
+    }
+  }
+  if (isRecord(config.regionalDistribution)) {
+    for (const region of REGIONS) {
+      const range = config.regionalDistribution[region];
+      if (rangeIsOrdered(range) && range.min <= 0) {
+        errors.push(`${region} production-share assumptions must have a strictly positive minimum because prior shares are divisors.`);
+      }
+    }
+  }
 
   if (!isRecord(config.growthByYear)) {
     errors.push("growthByYear must be an object keyed by year.");
@@ -613,6 +671,26 @@ export function validateConfig(config: SimulationConfig): string[] {
   }
 
   validateImpact(config.impact, errors);
+  if (isRecord(config.impact)) {
+    validatePositiveDivisor(config.impact.usaMpg, "impact.usaMpg", errors);
+    validatePositiveDivisor(config.impact.avgMilesCar, "impact.avgMilesCar", errors);
+    validatePositiveDivisor(config.impact.hoursInYear, "impact.hoursInYear", errors);
+    if (isRecord(config.impact.co2Produced)) {
+      for (const region of ["USA", "Europe", "China"] as const) {
+        validatePositiveDivisor(
+          config.impact.co2Produced[region],
+          `impact.co2Produced.${region}`,
+          errors,
+        );
+      }
+    }
+    if (isRecord(config.impact.co2PerMile)) {
+      const usa = config.impact.co2PerMile.USA;
+      if (isRecord(usa)) {
+        validatePositiveDivisor(usa.ice, "impact.co2PerMile.USA.ice", errors);
+      }
+    }
+  }
   if (!isRecord(config.vmt)) {
     errors.push("vmt must be an object.");
   } else {

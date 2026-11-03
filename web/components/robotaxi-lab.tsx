@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LoadingCar } from "./loading-car";
+import { ConfigurationExport } from "./configuration-export";
+import { WorkspaceSelect } from "./workspace-select";
 import {
   AnimatedDialog,
   AnimatedDisclosure,
@@ -131,7 +133,12 @@ function ScenarioChart({
   selectedIndex?: number;
   onPin?: (index: number) => void;
 }) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{
+    index: number;
+    pinnedIndex?: number;
+  } | null>(null);
+  const hoveredIndex =
+    preview && preview.pinnedIndex === selectedIndex ? preview.index : null;
   const chartContainer = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(840);
   useEffect(() => {
@@ -150,10 +157,10 @@ function ScenarioChart({
   const max = Math.max(...values);
   const span = Math.max(max - min, Math.abs(max) * 0.03, 1);
   const yMin = min >= 0 ? 0 : min - span * 0.08;
-  const yMax = max + span * 0.08;
+  const yMax = max === 0 && min === 0 ? 1 : max + span * 0.08;
   const x = (index: number) =>
     padding.left +
-    (index / Math.max(years.length - 1, 1)) *
+    (years.length === 1 ? 0.5 : index / (years.length - 1)) *
       (width - padding.left - padding.right);
   const y = (value: number) =>
     height -
@@ -190,7 +197,7 @@ function ScenarioChart({
       1,
       Math.max(0, (event.clientX - bounds.left) / bounds.width),
     );
-    return Math.round(fraction * Math.max(years.length - 1, 1));
+    return Math.round(fraction * Math.max(years.length - 1, 0));
   };
 
   return (
@@ -200,7 +207,7 @@ function ScenarioChart({
           className="chart"
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label="Average forecast with 25th to 75th percentile uncertainty band"
+          aria-label="Mean forecast and middle 50% uncertainty band. Use the reporting-year controls to inspect values."
         >
           {ticks.map((tick) => (
             <g key={tick}>
@@ -222,6 +229,17 @@ function ScenarioChart({
             </g>
           ))}
           <path d={band} fill={color} opacity="0.13" />
+          {years.length === 1 && (
+            <line
+              x1={x(0)}
+              x2={x(0)}
+              y1={y(series.p25[0])}
+              y2={y(series.p75[0])}
+              stroke={color}
+              strokeWidth="4"
+              opacity=".5"
+            />
+          )}
           <path
             d={path(series.p75)}
             fill="none"
@@ -281,35 +299,15 @@ function ScenarioChart({
             width={width - padding.left - padding.right}
             height={height - padding.top - padding.bottom}
             fill="transparent"
-            onMouseMove={(event) => setHoveredIndex(pointerIndex(event))}
-            onMouseLeave={() => setHoveredIndex(null)}
-            onBlur={() => setHoveredIndex(null)}
+            onMouseMove={(event) =>
+              setPreview({
+                index: pointerIndex(event),
+                pinnedIndex: selectedIndex,
+              })
+            }
+            onMouseLeave={() => setPreview(null)}
             onClick={(event) => onPin?.(pointerIndex(event))}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setHoveredIndex(null);
-              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-                event.preventDefault();
-                onPin?.(
-                  Math.max(
-                    0,
-                    Math.min(
-                      years.length - 1,
-                      activeIndex + (event.key === "ArrowRight" ? 1 : -1),
-                    ),
-                  ),
-                );
-              }
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onPin?.(activeIndex);
-              }
-            }}
-            tabIndex={0}
-            role="slider"
-            aria-label="Chart reporting year"
-            aria-valuemin={years[0]}
-            aria-valuemax={years.at(-1)}
-            aria-valuenow={years[activeIndex]}
+            aria-hidden="true"
           />
         </svg>
         <div
@@ -403,7 +401,7 @@ function LoadingPanel({
     >
       {!compact && (
         <div className="loading-visual">
-          {elapsed >= 0.3 && <LoadingCar paused={paused} />}
+          <LoadingCar paused={paused} />
         </div>
       )}
       <div className="loading-copy">
@@ -413,7 +411,7 @@ function LoadingPanel({
         </span>
       </div>
       <div className="loading-actions">
-        {!compact && elapsed >= 0.3 && (
+        {!compact && (
           <button
             className="text-button"
             aria-pressed={paused}
@@ -433,8 +431,7 @@ function LoadingPanel({
 const EDITOR_SECTIONS: Record<string, string> = {
   generalInputs: "Operating ranges",
   growthByYear: "Annual growth",
-  regionalDistribution: "Regional distribution",
-  regionalShares: "Fallback shares",
+  regionalDistribution: "Regional production",
   deploymentDates: "Deployment dates",
   impact: "Environment & productivity",
   vmt: "US vehicle miles",
@@ -449,9 +446,12 @@ const FIELD_LABELS: Record<string, string> = {
   "Price/Mile": "Non-Asia fare · USD / mile",
   "Price/Mile Asia": "Asia fare · USD / mile",
   "Costs/Mile": "Operating cost · USD / mile",
-  "% ocupacy": "Occupancy · fraction",
-  "Network Participation": "Participation · fraction",
-  "Platform fee": "Platform fee · fraction",
+  "Hours/day": "Hours per day",
+  "Days/week": "Operating days per week",
+  "Miles/hour": "Average speed · miles / hour",
+  "% ocupacy": "Occupancy · %",
+  "Network Participation": "Participation · %",
+  "Platform fee": "Platform fee · %",
   "Car Lifespan": "Vehicle lifespan · years",
   co2PerMile: "Emissions · g CO₂ / mile",
   co2Produced: "Baseline emissions · tonnes CO₂ / year",
@@ -490,7 +490,7 @@ function AdvancedEditor({
   const [tab, setTab] = useState("generalInputs");
   const [fileError, setFileError] = useState("");
   const content = useRef<HTMLDivElement>(null);
-  const sectionId = useId();
+  const jsonInput = useRef<HTMLTextAreaElement>(null);
   let draft: Record<string, unknown> | null = null;
   try {
     const parsed: unknown = JSON.parse(configJson);
@@ -575,9 +575,23 @@ function AdvancedEditor({
         />
       );
     if (typeof value === "number" || value === null) {
-      const decimals = String(value ?? 1).split(".")[1]?.length ?? 0;
+      const percent =
+        path[0] === "growthByYear" ||
+        path[0] === "regionalDistribution" ||
+        (path[0] === "generalInputs" &&
+          ["Network Participation", "Platform fee", "% ocupacy"].includes(
+            path[1],
+          ));
+      const scale = percent ? 100 : 1;
+      const displayed =
+        value === null
+          ? NaN
+          : percent
+            ? Number((value * scale).toPrecision(12))
+            : value;
+      const decimals = String(displayed).split(".")[1]?.length ?? 0;
       const step = Math.min(
-        typeof value === "number" && Math.abs(value) < 1 ? 0.01 : 1,
+        percent ? 0.1 : Math.abs(displayed) < 1 ? 0.01 : 1,
         10 ** -Math.min(decimals, 6),
       );
       return (
@@ -585,9 +599,12 @@ function AdvancedEditor({
           id={id}
           hideLabel
           label={path.slice(1).map(fieldLabel).join(" · ")}
-          value={value === null ? NaN : value}
+          value={displayed}
           step={step}
-          onChange={(next) => change(path, Number.isFinite(next) ? next : null)}
+          unit={percent ? "%" : undefined}
+          onChange={(next) =>
+            change(path, Number.isFinite(next) ? next / scale : null)
+          }
         />
       );
     }
@@ -601,17 +618,19 @@ function AdvancedEditor({
     );
   };
   const note =
-    tab === "generalInputs" ||
-    tab === "growthByYear" ||
-    tab === "regionalDistribution"
-      ? "Minimum ≤ lower ≤ upper ≤ maximum. Fractions use 0.25 for 25%."
-      : tab === "deploymentDates"
-        ? "Regional deployment windows, earliest to latest."
-        : tab === "run"
-          ? "The seed makes runs reproducible."
-          : tab === "json"
-            ? "Import a JSON configuration or edit it below."
-            : "";
+    tab === "generalInputs"
+      ? "Minimum ≤ lower ≤ upper ≤ maximum."
+      : tab === "growthByYear"
+        ? "Annual vehicle production growth, shown as percentages."
+        : tab === "regionalDistribution"
+          ? "Regional production shares. Each draw is normalized to 100%."
+          : tab === "deploymentDates"
+            ? "Regional deployment windows, earliest to latest."
+            : tab === "run"
+              ? "The seed makes runs reproducible."
+              : tab === "json"
+                ? "Import a JSON configuration or edit it below."
+                : "";
   return (
     <AnimatedDialog
       title="Advanced assumptions"
@@ -634,20 +653,14 @@ function AdvancedEditor({
               ))}
             </nav>
             <div className="editor-mobile-nav">
-              <label htmlFor={sectionId} className="sr-only">
-                Assumption section
-              </label>
-              <select
-                id={sectionId}
+              <WorkspaceSelect
+                label="Assumption section"
                 value={tab}
-                onChange={(event) => selectTab(event.target.value)}
-              >
-                {Object.entries(EDITOR_SECTIONS).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                options={Object.entries(EDITOR_SECTIONS).map(
+                  ([value, label]) => ({ value, label }),
+                )}
+                onChange={selectTab}
+              />
             </div>
             <div className="editor-content" ref={content}>
               <h3>{EDITOR_SECTIONS[tab]}</h3>
@@ -674,29 +687,19 @@ function AdvancedEditor({
                         }}
                       />
                     </label>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => {
-                        const url = URL.createObjectURL(
-                          new Blob([configJson], { type: "application/json" }),
-                        );
-                        const a = document.createElement("a");
-                        a.href = url;
-                        a.download = "robotaxi-assumptions.json";
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    <ConfigurationExport
+                      json={configJson}
+                      onSelect={() => {
+                        jsonInput.current?.focus();
+                        jsonInput.current?.select();
                       }}
-                    >
-                      Export JSON <span aria-hidden="true">↗</span>
-                    </button>
+                    />
                   </div>
                   <label className="sr-only" htmlFor="config-json">
-                    Full notebook configuration JSON
+                    Simulation configuration JSON
                   </label>
                   <textarea
+                    ref={jsonInput}
                     id="config-json"
                     value={configJson}
                     onChange={(event) => setConfigJson(event.target.value)}
@@ -708,6 +711,7 @@ function AdvancedEditor({
                   <div className="run-settings">
                     <NumberField
                       label="End year"
+                      controls
                       min={2022}
                       max={2050}
                       value={
@@ -724,6 +728,7 @@ function AdvancedEditor({
                     />
                     <NumberField
                       label="Monte Carlo draws"
+                      controls
                       min={50}
                       max={5000}
                       step={50}
@@ -1168,22 +1173,23 @@ export function RobotaxiLab() {
               Reset
             </button>
           </div>
-          <label className="preset-select">
-            <span className="sr-only">Starting point</span>
-            <select
+          <div className="preset-select">
+            <WorkspaceSelect
+              label="Starting point"
               value={preset}
-              onChange={(event) =>
-                choosePreset(event.target.value as ScenarioPreset)
-              }
-            >
-              <option value="base">Thesis reference</option>
-              <option value="conservative">Conservative</option>
-              <option value="aggressive">Aggressive</option>
-              <option value="custom" disabled>
-                Custom assumptions
-              </option>
-            </select>
-          </label>
+              options={[
+                { value: "base", label: "Thesis reference" },
+                { value: "conservative", label: "Conservative" },
+                { value: "aggressive", label: "Aggressive" },
+                {
+                  value: "custom",
+                  label: "Custom assumptions",
+                  disabled: true,
+                },
+              ]}
+              onChange={(value) => choosePreset(value as ScenarioPreset)}
+            />
+          </div>
           <div className="simple-fields">
             <p className="sr-only" id="lower-assumption-help">
               Edits the lower assumption of a sampled range. Advanced
@@ -1254,7 +1260,9 @@ export function RobotaxiLab() {
               {config.numSimulations.toLocaleString()} draws
             </p>
             <div className="run-status" aria-live="polite">
-              {status && !status.startsWith("Completed") ? (
+              {(!running || result) &&
+              status &&
+              !status.startsWith("Completed") ? (
                 <p className="status-copy">{status}</p>
               ) : draftChanged ? (
                 <p className="stale-note">Inputs changed. Run to update.</p>
@@ -1284,46 +1292,30 @@ export function RobotaxiLab() {
           <h1 className="sr-only">Simulation results</h1>
           <div className="result-toolbar">
             <div className="metric-select">
-              <label htmlFor="metric" className="sr-only">
-                Measure
-              </label>
-              <select
-                id="metric"
+              <WorkspaceSelect
+                label="Measure"
                 value={activeMetric}
-                onChange={(event) =>
-                  setActiveMetric(event.target.value as MetricKey)
-                }
-              >
-                {(["Network", "Economics", "Impact"] as const).map(
-                  (category) => (
-                    <optgroup label={category} key={category}>
-                      {metricItems
-                        .filter((item) => item.category === category)
-                        .map((item) => (
-                          <option value={item.key} key={item.key}>
-                            {item.label}
-                          </option>
-                        ))}
-                    </optgroup>
-                  ),
-                )}
-              </select>
+                options={metricItems.map((item) => ({
+                  value: item.key,
+                  label: item.label,
+                  group: item.category,
+                }))}
+                onChange={(value) => setActiveMetric(value as MetricKey)}
+              />
             </div>
             {result && !running && activeMetric !== "milesPerCar" && (
-              <label className="reporting-year">
+              <div className="reporting-year">
                 <span>Year</span>
-                <select
-                  aria-label="Reporting year"
-                  value={selectedYear}
-                  onChange={(event) =>
-                    setTargetYear(Number(event.target.value))
-                  }
-                >
-                  {result.years.map((year) => (
-                    <option key={year}>{year}</option>
-                  ))}
-                </select>
-              </label>
+                <WorkspaceSelect
+                  label="Reporting year"
+                  value={String(selectedYear)}
+                  options={result.years.map((year) => ({
+                    value: String(year),
+                    label: String(year),
+                  }))}
+                  onChange={(value) => setTargetYear(Number(value))}
+                />
+              </div>
             )}
             {running && result && (
               <LoadingPanel
@@ -1695,6 +1687,12 @@ function RegionalBars({
   metric: MetricKey;
   runConfig: SimulationConfig;
 }) {
+  const [display, setDisplay] = useState<"amount" | "percentage">("amount");
+  const supportsPercentage = metric === "co2" || metric === "gdp";
+  const asPercentage = supportsPercentage && display === "percentage";
+  const formatter = asPercentage
+    ? (value: number) => `${(value * 100).toFixed(2)}%`
+    : getMetric(result, metric).formatter;
   const regional = (
     {
       miles: result.regionalMiles,
@@ -1706,6 +1704,11 @@ function RegionalBars({
       gdp: result.regionalExtraGdp,
     } as Record<string, SimulationResult["regionalFleet"]>
   )[metric];
+  const displayedRegions = asPercentage
+    ? metric === "co2"
+      ? result.regionalCo2SavedPercentage
+      : result.regionalExtraGdpPercentage
+    : regional;
   if (!regional)
     return (
       <p className="chart-definition">
@@ -1716,57 +1719,83 @@ function RegionalBars({
     );
   const colors = ["#8ABEFF", "#77DFC3", "#F2C879", "#C1AAED", "#EDA9BC"];
   const max = Math.max(
-    ...REGIONS.map((region) => Math.abs(regional[region].p75[selectedIndex])),
-    1,
+    ...REGIONS.map((region) =>
+      Math.abs(displayedRegions[region].p75[selectedIndex]),
+    ).filter(Number.isFinite),
+    0.000001,
   );
   return (
-    <div className="regional-bars">
-      {REGIONS.map((region, index) => {
-        const series = regional[region];
-        const missing =
-          (metric === "co2" && !["USA", "Europe", "China"].includes(region)) ||
-          (metric === "gdp" &&
-            runConfig.impact.productivityPerHour[region] === undefined);
-        return (
-          <div className="regional-row" key={region}>
-            <div>
-              <span>
-                <i style={{ color: colors[index] }}>●</i> {region}
-              </span>
-              <strong>
-                {missing
-                  ? "Not modeled"
-                  : getMetric(result, metric).formatter(
-                      series.average[selectedIndex],
-                    )}
-              </strong>
+    <>
+      {supportsPercentage && (
+        <div
+          className="regional-display"
+          role="group"
+          aria-label="Regional value format"
+        >
+          <button
+            type="button"
+            aria-pressed={!asPercentage}
+            onClick={() => setDisplay("amount")}
+          >
+            {metric === "co2" ? "Tonnes" : "USD"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={asPercentage}
+            onClick={() => setDisplay("percentage")}
+          >
+            {metric === "co2" ? "% of baseline emissions" : "% of regional GDP"}
+          </button>
+        </div>
+      )}
+      <div className="regional-bars">
+        {REGIONS.map((region, index) => {
+          const series = displayedRegions[region];
+          const missing =
+            ![
+              series.average[selectedIndex],
+              series.p25[selectedIndex],
+              series.p75[selectedIndex],
+            ].every(Number.isFinite) ||
+            (metric === "co2" &&
+              !["USA", "Europe", "China"].includes(region)) ||
+            (metric === "gdp" &&
+              (runConfig.impact.productivityPerHour[region] === undefined ||
+                (asPercentage &&
+                  (runConfig.impact.gdpByRegion[region] ?? 0) <= 0)));
+          return (
+            <div className="regional-row" key={region}>
+              <div>
+                <span>
+                  <i style={{ color: colors[index] }}>●</i> {region}
+                </span>
+                <strong>
+                  {missing
+                    ? "Not modeled"
+                    : formatter(series.average[selectedIndex])}
+                </strong>
+              </div>
+              {!missing && (
+                <>
+                  <div className="regional-track">
+                    <i
+                      style={{
+                        width: `${(Math.abs(series.average[selectedIndex]) / max) * 100}%`,
+                        background: colors[index],
+                      }}
+                    />
+                  </div>
+                  <small>
+                    Middle 50% · {formatter(series.p25[selectedIndex])} to{" "}
+                    {formatter(series.p75[selectedIndex])}
+                  </small>
+                </>
+              )}
             </div>
-            {!missing && (
-              <>
-                <div className="regional-track">
-                  <i
-                    style={{
-                      width: `${(Math.abs(series.average[selectedIndex]) / max) * 100}%`,
-                      background: colors[index],
-                    }}
-                  />
-                </div>
-                <small>
-                  Middle 50% ·{" "}
-                  {getMetric(result, metric).formatter(
-                    series.p25[selectedIndex],
-                  )}{" "}
-                  to{" "}
-                  {getMetric(result, metric).formatter(
-                    series.p75[selectedIndex],
-                  )}
-                </small>
-              </>
-            )}
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

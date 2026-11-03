@@ -1,6 +1,6 @@
 # Browser model
 
-This is the browser version of the thesis model. It runs the Monte Carlo engine in a Web Worker so the page stays responsive and no simulation request reaches a server. The UI is intentionally thin; the model and configuration contract are the important parts.
+This is the browser version of the thesis model. It runs the Monte Carlo engine in a Web Worker so the page stays responsive and no simulation request reaches a server. The workspace keeps assumptions beside one selected result. A grouped measure picker and reporting year control update the chart directly; optional regional detail, distributions, definitions and annual data open below it. Previous results remain visible during reruns.
 
 ## Local development
 
@@ -21,4 +21,8 @@ The cross-language regression test compares the browser engine with notebook-der
 
 The reference fixture is derived from the thesis notebook and its CSV ranges. The browser engine supports the notebook's operating ranges, year-by-year production growth, year-by-year regional production distribution, exact deployment-date ranges, environmental constants, GDP/productivity assumptions, owner economics, and the ARIMA(1,1,1)-based US VMT output. The VMT forecast is shipped as the notebook's compact June rolling-12-month denominator rather than loading a statistics runtime in the browser.
 
-Every model input is available in the `Full notebook configuration` JSON editor. The visible controls are convenience fields; the JSON object is the complete configuration contract sent to the worker.
+The worker configuration is available in the `Simulation configuration JSON` editor. The visible controls are convenience fields; the JSON object is the complete configuration contract sent to the worker.
+
+The header and favicon use an uncertainty mark. The car outline is reserved for initial simulation loading, with an immediate, pausable scan. Advanced assumptions has a fixed responsive shell, compact numeric fields and percentages in human-readable units.
+
+This app does not reproduce every notebook diagnostic. See [the release review](../docs/design/11-ui-review-and-release.md) for supported scope, verification and remaining release checks.
