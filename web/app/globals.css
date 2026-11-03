@@ -1550,7 +1550,7 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 .input-panel-heading h3 {
   font-size: 14px;
@@ -1563,7 +1563,7 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
 }
 .input-distribution-intro {
   max-width: 660px;
-  margin: -10px 0 28px;
+  margin: 0 0 22px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.75;
@@ -1571,22 +1571,22 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
 .input-operating-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 40px;
+  gap: 22px 28px;
 }
 .input-range-heading {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 10px;
   font-size: 11px;
   align-items: baseline;
 }
 .input-range-heading > span {
-  color: var(--muted);
+  color: var(--text);
 }
 .input-range-heading strong {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
-  text-align: right;
+  color: var(--muted);
 }
 .input-range-heading strong span {
   color: var(--muted);
@@ -1598,14 +1598,14 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   margin-top: 6px;
 }
 .input-density svg {
-  height: 66px;
-  margin-top: 10px;
+  height: 52px;
+  margin-top: 6px;
 }
 .input-density-values {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: 10px;
 }
 .input-density-values span {
@@ -1639,7 +1639,7 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   gap: 24px;
 }
 .input-context-grid .input-range + .input-range {
-  margin-top: 26px;
+  margin-top: 20px;
 }
 @media (max-width: 1100px) {
   .input-context-grid {

@@ -92,6 +92,7 @@ function RangeStrip({
       </div>
       <svg
         viewBox="0 0 300 66"
+        preserveAspectRatio="none"
         role="img"
         aria-label={`${label} truncated normal distribution. Peak ${format(center)}. ${values.map(({ name, value }) => `${name} ${format(value)}`).join(", ")}.`}
       >
@@ -218,11 +219,10 @@ export function InputDashboard({
           <span>Truncated normal</span>
         </div>
         <p className="input-distribution-intro">
-          Each draw samples the curve. Lower and upper sit one standard
-          deviation either side of the peak; they are not percentiles. Minimum
-          and maximum cut off the curve. Sliders on the left move the lower
-          point. Growth, regional weights and deployment dates use the same
-          sampling rule.
+          Each draw follows a truncated normal curve. Lower and upper mark one
+          standard deviation around its peak, not percentiles. Minimum and
+          maximum cut it off. Sliders on the left move lower. Curve height shows
+          relative likelihood; each row has its own scale.
         </p>
         <div className="input-operating-grid">
           {operating.map(({ key, label, unit, scale = 1 }) => (
@@ -234,9 +234,6 @@ export function InputDashboard({
             />
           ))}
         </div>
-        <p className="control-note">
-          Curve height shows relative likelihood. Each row has its own scale.
-        </p>
       </section>
       <section className="input-panel">
         <div className="input-panel-heading">
@@ -303,7 +300,7 @@ export function InputDashboard({
         <section className="input-panel">
           <div className="input-panel-heading">
             <h3>Regional production</h3>
-            <span>Truncated normal · each row has its own scale</span>
+            <span>Truncated normal</span>
           </div>
           {REGIONS.map((region) => (
             <RangeStrip
@@ -321,7 +318,7 @@ export function InputDashboard({
         <section className="input-panel">
           <div className="input-panel-heading">
             <h3>Deployment windows</h3>
-            <span>Truncated normal · each row has its own scale</span>
+            <span>Truncated normal</span>
           </div>
           {REGIONS.map((region) => {
             const d = config.deploymentDates[region];
@@ -339,9 +336,6 @@ export function InputDashboard({
               />
             );
           })}
-          <p className="control-note">
-            Each curve shows the sampled launch date for that region.
-          </p>
         </section>
       </div>
     </div>

@@ -70,3 +70,14 @@ The browser review caught an SVG title hydration mismatch on the initial Inputs 
 The later distribution clarification replaced the operating range bars with density curves computed from the same center, standard deviation, and bounds as `sampleTruncatedNormal`. Lower and upper are one standard deviation either side of the center before truncation; they are not percentiles. A slider edit moves the lower parameter and changes the curve immediately. This change affects the input display and explanatory text only.
 
 Regional production weights and deployment dates use that same sampler. Their input panels now display the corresponding density curves and all four range values too. Each row uses its own horizontal scale so a narrow regional range remains readable. The regional panel states that the sampled weights are normalized together after each draw. The annual growth chart retains its compact per-year interval view because it compares up to 29 yearly distributions at once.
+
+## Distribution layout refinement
+
+| Before | After | Why |
+| --- | --- | --- |
+| Density SVG kept a 300px intrinsic plot centered in wider panels | Curve stretches across the panel's available width at a fixed, compact height | The minimum and maximum now align with the full row instead of leaving empty sides |
+| Peak value floated at the far edge of each row | Peak sits next to the input name in muted text | The label and value read as one unit |
+| Large gaps repeated between rows and cards | Shorter curves and tighter row and heading spacing | More assumptions fit on screen while the four range values stay visible |
+| Explanatory copy repeated beneath each group | One concise sampling explanation plus the regional normalization note | Keeps the statistical meaning clear without repeating a caption under every curve |
+
+Reviewed at desktop, intermediate and narrow mobile widths. The date and regional cards retain all four range values, and the document has no horizontal overflow.
