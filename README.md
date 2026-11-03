@@ -8,7 +8,7 @@ The original thesis model was written in Python. This project brings it to the b
 
 ## Explore
 
-The **Inputs** view visualizes operating ranges, annual production growth, regional production weights and deployment windows. The left panel edits the current assumptions; Advanced exposes the full configuration and JSON import/export.
+The **Inputs** view shows the probability curves for operating assumptions, along with annual production growth, regional production weights and deployment windows. The left panel edits the current assumptions; Advanced exposes the full configuration and JSON import/export. Each operating curve is a truncated normal distribution bounded by the stated minimum and maximum.
 
 Run the model to open **Results**. Select a measure, scrub the reporting year and inspect regional detail, distributions or annual data. Outputs include fleet size, Robotaxi miles, platform and owner revenue, emissions, vehicle displacement, time savings, potential GDP and US vehicle-miles-travelled share. Charts show a mean and the middle 50% of simulated outcomes. Completed results retain the configuration used for that run.
 

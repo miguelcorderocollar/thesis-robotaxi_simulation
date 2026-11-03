@@ -1687,10 +1687,12 @@ function InfoDialog({ onClose }: { onClose: () => void }) {
             <section>
               <h3>Assumption ranges</h3>
               <p>
-                The model samples each range. Sliders edit its lower assumption
-                within the current minimum and upper values. Advanced exposes
-                every endpoint. Choosing a starting point replaces the full
-                draft.
+                The model samples a truncated normal curve for each range. The
+                peak is halfway between lower and upper; their distance sets the
+                spread. Minimum and maximum are hard limits. Lower and upper are
+                not percentiles. If they are equal, the model uses the full
+                minimum-to-maximum width to set the spread. Sliders edit the
+                lower point. Advanced exposes every endpoint.
               </p>
             </section>
             <section>

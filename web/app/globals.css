@@ -1561,22 +1561,12 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   font-size: 10px;
   color: var(--muted);
 }
-.range-key {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.range-key i {
-  width: 14px;
-  height: 5px;
-  background: var(--red-soft);
-  border-radius: 2px;
-}
-.range-key b {
-  width: 14px;
-  height: 1px;
-  background: var(--muted);
-  margin-left: 9px;
+.input-distribution-intro {
+  max-width: 660px;
+  margin: -10px 0 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
 }
 .input-operating-grid {
   display: grid;
@@ -1606,6 +1596,29 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   width: 100%;
   height: 28px;
   margin-top: 6px;
+}
+.input-density svg {
+  height: 66px;
+  margin-top: 10px;
+}
+.input-density-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 10px;
+}
+.input-density-values span {
+  min-width: 0;
+  white-space: nowrap;
+}
+.input-density-values span:last-child {
+  text-align: right;
+}
+.input-density-values small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
 }
 .input-range-bounds {
   display: flex;

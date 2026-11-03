@@ -50,15 +50,116 @@ function RangeStrip({
   range,
   format,
   domain,
+  showDensity = false,
 }: {
   label: string;
   range: DistributionRange;
   format: (value: number) => string;
   domain?: [number, number];
+  showDensity?: boolean;
 }) {
   const [start, end] = domain ?? [range.min, range.max];
   const x = (value: number) =>
     4 + (end === start ? 0.5 : (value - start) / (end - start)) * 292;
+  if (showDensity) {
+    const center = (range.bear + range.bull) / 2;
+    let sigma = Math.abs(range.bull - center);
+    if (sigma < 1e-10) sigma = Math.abs(range.max - range.min) / 4;
+    const pointMass = sigma < 1e-10 || range.max <= range.min;
+    const samples = pointMass
+      ? []
+      : Array.from({ length: 61 }, (_, index) => {
+          const value = range.min + ((range.max - range.min) * index) / 60;
+          const density = Math.exp(-0.5 * ((value - center) / sigma) ** 2);
+          return { value, density };
+        });
+    const peak = Math.max(...samples.map((sample) => sample.density), 1e-12);
+    const curve = samples
+      .map(
+        ({ value, density }) =>
+          `L${x(value).toFixed(2)},${(58 - (density / peak) * 44).toFixed(2)}`,
+      )
+      .join(" ");
+    return (
+      <div className="input-range input-density">
+        <div className="input-range-heading">
+          <span>{label}</span>
+          <strong>Peak {format(center)}</strong>
+        </div>
+        <svg
+          viewBox="0 0 300 66"
+          role="img"
+          aria-label={`${label} truncated normal distribution. Peak ${format(center)}. Minimum ${format(range.min)}, lower ${format(range.bear)}, upper ${format(range.bull)}, maximum ${format(range.max)}.`}
+        >
+          <line x1="4" x2="296" y1="58" y2="58" stroke="var(--line)" />
+          {pointMass ? (
+            <line
+              x1={x(center)}
+              x2={x(center)}
+              y1="10"
+              y2="58"
+              stroke="var(--red-soft)"
+              strokeWidth="3"
+            />
+          ) : (
+            <>
+              <path
+                d={`M${x(range.min).toFixed(2)},58 ${curve} L${x(range.max).toFixed(2)},58 Z`}
+                fill="var(--red-soft)"
+                fillOpacity="0.14"
+              />
+              <path
+                d={curve.replace(/^L/, "M")}
+                fill="none"
+                stroke="var(--red-soft)"
+                strokeWidth="2"
+              />
+              {[range.bear, range.bull].map((value, index) => (
+                <line
+                  key={index}
+                  x1={x(value)}
+                  x2={x(value)}
+                  y1="14"
+                  y2="58"
+                  stroke="var(--red-soft)"
+                  strokeOpacity="0.45"
+                  strokeDasharray="2 3"
+                />
+              ))}
+            </>
+          )}
+          {[range.min, range.max].map((value, index) => (
+            <line
+              key={index}
+              x1={x(value)}
+              x2={x(value)}
+              y1="54"
+              y2="62"
+              stroke="var(--muted)"
+            />
+          ))}
+        </svg>
+        <div className="input-density-values">
+          {(["Minimum", "Lower", "Upper", "Maximum"] as const).map((name) => (
+            <span key={name}>
+              <small>{name}</small>
+              {format(
+                range[
+                  name === "Minimum"
+                    ? "min"
+                    : name === "Lower"
+                      ? "bear"
+                      : name === "Upper"
+                        ? "bull"
+                        : "max"
+                ],
+              )}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="input-range">
       <div className="input-range-heading">
@@ -187,11 +288,16 @@ export function InputDashboard({
       </div>
       <section className="input-panel">
         <div className="input-panel-heading">
-          <h3>Operating ranges</h3>
-          <span className="range-key">
-            <i /> Lower–upper <b /> Minimum–maximum
-          </span>
+          <h3>Operating assumptions</h3>
+          <span>Truncated normal</span>
         </div>
+        <p className="input-distribution-intro">
+          Each draw samples the curve. Lower and upper sit one standard
+          deviation either side of the peak; they are not percentiles. Minimum
+          and maximum cut off the curve. Sliders on the left move the lower
+          point. Growth, regional weights and deployment dates use the same
+          sampling rule.
+        </p>
         <div className="input-operating-grid">
           {operating.map(({ key, label, unit, scale = 1 }) => (
             <RangeStrip
@@ -199,12 +305,12 @@ export function InputDashboard({
               label={label}
               range={config.generalInputs[key]}
               format={(v) => `${number(v * scale)} ${unit}`}
+              showDensity
             />
           ))}
         </div>
         <p className="control-note">
-          Each row has its own scale. These are sampling assumptions, not
-          forecast intervals.
+          Curve height shows relative likelihood. Each row has its own scale.
         </p>
       </section>
       <section className="input-panel">
