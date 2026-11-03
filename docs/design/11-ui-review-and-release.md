@@ -56,3 +56,11 @@ Physical mobile devices and OS-level reduced-motion switching were not exercised
 - [Compact regional inputs](assets/ui-release-fields.jpg)
 - [Mobile editor](assets/ui-release-mobile.jpg)
 - [Immediate loading car](assets/ui-correction-loading.jpg)
+
+## Visual inputs, 3 November follow-up
+
+The main canvas now opens on Inputs. It visualizes all ten operating ranges, annual production growth assumptions, regional production weights and deployment windows. The left panel remains the editor. Pink marks lower-to-upper assumptions; thin lines mark minimum-to-maximum bounds. These are input ranges, not output quantiles or sampled histograms. Operating rows have separate scales; regional weights and deployment windows use shared scales with explicit endpoints. Weights are normalized inside the model.
+
+Inputs and Results are the two canvas views. Run opens Results; returning to Inputs preserves the completed result. Current inputs update immediately when the left controls change. A status line distinguishes unrun inputs, inputs matching the completed run, and edits made since that run. Advanced editor changes appear after Apply.
+
+Verified production behavior: changing participation from 25% to 26% updates the range visualization; Run opens Results and completes; returning to Inputs reports matching inputs; another edit reports that Results use previous inputs. Type checking and production build pass. Desktop and narrow mobile layouts were visually reviewed, including growth-axis labels and shared scales. Mobile document widths matched, with no horizontal overflow. No simulation math or defaults changed.

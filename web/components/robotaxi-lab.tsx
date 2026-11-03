@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { InputDashboard } from "./input-dashboard";
 import { LoadingCar } from "./loading-car";
 import { ConfigurationExport } from "./configuration-export";
 import { WorkspaceSelect } from "./workspace-select";
@@ -987,6 +988,7 @@ export function RobotaxiLab() {
   const [targetYear, setTargetYear] = useState(2030);
   const [status, setStatus] = useState("");
   const [running, setRunning] = useState(false);
+  const [canvasView, setCanvasView] = useState<"inputs" | "results">("inputs");
   const [activeMetric, setActiveMetric] = useState<MetricKey>("miles");
   const [mobileInputs, setMobileInputs] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -1032,6 +1034,7 @@ export function RobotaxiLab() {
     workerRef.current = worker;
     setMobileInputs(false);
     setRunning(true);
+    setCanvasView("results");
     setActiveDraws(snapshot.numSimulations);
     setStatus("Preparing model");
     worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
@@ -1287,86 +1290,117 @@ export function RobotaxiLab() {
         <main
           className="results-canvas"
           id="results"
-          aria-label="Model results"
+          aria-label="Model workspace"
         >
-          <h1 className="sr-only">Simulation results</h1>
-          <div className="result-toolbar">
-            <div className="metric-select">
-              <WorkspaceSelect
-                label="Measure"
-                value={activeMetric}
-                options={metricItems.map((item) => ({
-                  value: item.key,
-                  label: item.label,
-                  group: item.category,
-                }))}
-                onChange={(value) => setActiveMetric(value as MetricKey)}
-              />
-            </div>
-            {running && result && (
-              <LoadingPanel
-                status={status}
-                draws={activeDraws}
-                onCancel={cancel}
-                compact
-              />
-            )}
-          </div>
-          {running && !result && (
-            <LoadingPanel
-              status={status}
-              draws={activeDraws}
-              onCancel={cancel}
-              compact={false}
-            />
-          )}
-          {result ? (
-            <div
-              className="completed-result"
-              key={runNumber}
-              aria-busy={running}
+          <h1 className="sr-only">Simulation workspace</h1>
+          <div
+            className="canvas-view-switch"
+            role="group"
+            aria-label="Workspace view"
+          >
+            <button
+              type="button"
+              aria-pressed={canvasView === "inputs"}
+              onClick={() => setCanvasView("inputs")}
             >
-              <ResultsDashboard
-                result={result}
-                activeMetric={activeMetric}
-                selectedIndex={selectedIndex}
-                selectedYear={selectedYear}
-                onPin={(index) => setTargetYear(result.years[index])}
-                onYear={setTargetYear}
-                runConfig={lastRunConfig!}
-                stale={draftChanged}
-                onAdvanced={openAdvanced}
-              />
-              <footer className="app-footer">
-                <span>
-                  {result.sampleSize.toLocaleString()} draws · seed{" "}
-                  {result.seed}
-                </span>
-                <span>
-                  {(result.runtimeMs / 1000).toFixed(2)}s ·{" "}
-                  {draftChanged ? "Previous run" : "Completed run"}
-                </span>
-              </footer>
-            </div>
-          ) : !running ? (
-            <section className="empty-state" aria-label="No simulation yet">
-              <div className="empty-chart" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
+              Inputs
+            </button>
+            <button
+              type="button"
+              aria-pressed={canvasView === "results"}
+              onClick={() => setCanvasView("results")}
+            >
+              Results
+            </button>
+          </div>
+          {canvasView === "inputs" ? (
+            <InputDashboard
+              config={config}
+              stale={draftChanged}
+              hasResult={Boolean(result)}
+              onAdvanced={openAdvanced}
+            />
+          ) : (
+            <>
+              <div className="result-toolbar">
+                <div className="metric-select">
+                  <WorkspaceSelect
+                    label="Measure"
+                    value={activeMetric}
+                    options={metricItems.map((item) => ({
+                      value: item.key,
+                      label: item.label,
+                      group: item.category,
+                    }))}
+                    onChange={(value) => setActiveMetric(value as MetricKey)}
+                  />
+                </div>
+                {running && result && (
+                  <LoadingPanel
+                    status={status}
+                    draws={activeDraws}
+                    onCancel={cancel}
+                    compact
+                  />
+                )}
               </div>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={run}
-                disabled={errors.length > 0}
-              >
-                Run {preset === "base" ? "thesis reference" : "simulation"}{" "}
-                <span aria-hidden="true">↗</span>
-              </button>
-            </section>
-          ) : null}
+              {running && !result && (
+                <LoadingPanel
+                  status={status}
+                  draws={activeDraws}
+                  onCancel={cancel}
+                  compact={false}
+                />
+              )}
+              {result ? (
+                <div
+                  className="completed-result"
+                  key={runNumber}
+                  aria-busy={running}
+                >
+                  <ResultsDashboard
+                    result={result}
+                    activeMetric={activeMetric}
+                    selectedIndex={selectedIndex}
+                    selectedYear={selectedYear}
+                    onPin={(index) => setTargetYear(result.years[index])}
+                    onYear={setTargetYear}
+                    runConfig={lastRunConfig!}
+                    stale={draftChanged}
+                    onAdvanced={openAdvanced}
+                  />
+                  <footer className="app-footer">
+                    <span>
+                      {result.sampleSize.toLocaleString()} draws · seed{" "}
+                      {result.seed}
+                    </span>
+                    <span>
+                      {(result.runtimeMs / 1000).toFixed(2)}s ·{" "}
+                      {draftChanged ? "Previous run" : "Completed run"}
+                    </span>
+                  </footer>
+                </div>
+              ) : !running ? (
+                <section className="empty-state" aria-label="No simulation yet">
+                  <div className="empty-chart" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={run}
+                    disabled={errors.length > 0}
+                  >
+                    Run {preset === "base" ? "thesis reference" : "simulation"}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </section>
+              ) : null}
+            </>
+          )}
         </main>
       </div>
       {advancedOpen && (

@@ -1,6 +1,6 @@
 # Browser model
 
-This is the browser version of the thesis model. It runs the Monte Carlo engine in a Web Worker so the page stays responsive and no simulation request reaches a server. The workspace keeps assumptions beside one selected result. A grouped measure picker and reporting year control update the chart directly; optional regional detail, distributions, definitions and annual data open below it. Previous results remain visible during reruns.
+This is the browser version of the thesis model. It runs the Monte Carlo engine in a Web Worker so the page stays responsive and no simulation request reaches a server. The workspace keeps assumptions beside a main canvas with Inputs and Results views. Inputs visualizes operating ranges, annual growth, regional weights and deployment windows directly from the current configuration. Run opens Results. A grouped measure picker and reporting year control update the chart directly; optional regional detail, distributions, definitions and annual data open below it. Previous results remain visible during reruns.
 
 ## Local development
 
