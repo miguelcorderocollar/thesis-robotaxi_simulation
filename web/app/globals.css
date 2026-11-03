@@ -1620,6 +1620,13 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   color: var(--muted);
   font-size: 10px;
 }
+.input-shared-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 10px;
+}
 .input-panel > .control-note {
   margin: 24px 0 0;
 }

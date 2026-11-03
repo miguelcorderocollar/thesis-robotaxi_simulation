@@ -49,21 +49,21 @@ function RangeStrip({
   label,
   range,
   format,
+  domain,
 }: {
   label: string;
   range: DistributionRange;
   format: (value: number) => string;
+  domain?: readonly [number, number];
 }) {
   const center = (range.bear + range.bull) / 2;
   let sigma = Math.abs(range.bull - center);
   if (sigma < 1e-10) sigma = Math.abs(range.max - range.min) / 4;
   const pointMass = sigma < 1e-10 || range.max <= range.min;
+  const [axisMin, axisMax] = domain ?? [range.min, range.max];
   const x = (value: number) =>
     4 +
-    (range.max === range.min
-      ? 0.5
-      : (value - range.min) / (range.max - range.min)) *
-      292;
+    (axisMax === axisMin ? 0.5 : (value - axisMin) / (axisMax - axisMin)) * 292;
   const samples = pointMass
     ? []
     : Array.from({ length: 61 }, (_, index) => {
@@ -94,7 +94,7 @@ function RangeStrip({
         viewBox="0 0 300 66"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`${label} truncated normal distribution. Peak ${format(center)}. ${values.map(({ name, value }) => `${name} ${format(value)}`).join(", ")}.`}
+        aria-label={`${label} truncated normal distribution. Peak ${format(center)}. ${values.map(({ name, value }) => `${name} ${format(value)}`).join(", ")}.${domain ? ` Shared axis from ${format(axisMin)} to ${format(axisMax)}.` : ""}`}
       >
         <line x1="4" x2="296" y1="58" y2="58" stroke="var(--line)" />
         {pointMass ? (
@@ -144,14 +144,16 @@ function RangeStrip({
           />
         ))}
       </svg>
-      <div className="input-density-values">
-        {values.map(({ name, value }) => (
-          <span key={name}>
-            <small>{name}</small>
-            {format(value)}
-          </span>
-        ))}
-      </div>
+      {!domain && (
+        <div className="input-density-values">
+          {values.map(({ name, value }) => (
+            <span key={name}>
+              <small>{name}</small>
+              {format(value)}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -191,6 +193,22 @@ export function InputDashboard({
     48 +
     (years.length === 1 ? 0.5 : i / (years.length - 1)) * (chartWidth - 80);
   const gy = (v: number) => 174 - ((v - low) / (high - low)) * 150;
+  const regionalAxis: [number, number] = [
+    0,
+    Math.ceil(
+      Math.max(
+        ...REGIONS.map((region) => config.regionalDistribution[region].max),
+      ) * 20,
+    ) / 20,
+  ];
+  const dateAxis: [number, number] = [
+    Math.min(
+      ...REGIONS.map((region) => dateValue(config.deploymentDates[region].min)),
+    ),
+    Math.max(
+      ...REGIONS.map((region) => dateValue(config.deploymentDates[region].max)),
+    ),
+  ];
   return (
     <div className="input-dashboard">
       <header className="input-overview-header">
@@ -300,7 +318,10 @@ export function InputDashboard({
         <section className="input-panel">
           <div className="input-panel-heading">
             <h3>Regional production</h3>
-            <span>Truncated normal</span>
+            <span>
+              {number(regionalAxis[0] * 100)}–{number(regionalAxis[1] * 100)}% ·
+              shared axis
+            </span>
           </div>
           {REGIONS.map((region) => (
             <RangeStrip
@@ -308,8 +329,16 @@ export function InputDashboard({
               label={region}
               range={config.regionalDistribution[region]}
               format={(v) => `${number(v * 100)}%`}
+              domain={regionalAxis}
             />
           ))}
+          <div
+            className="input-shared-axis"
+            aria-label={`Shared regional axis, ${number(regionalAxis[0] * 100)} to ${number(regionalAxis[1] * 100)} percent`}
+          >
+            <span>{number(regionalAxis[0] * 100)}%</span>
+            <span>{number(regionalAxis[1] * 100)}%</span>
+          </div>
           <p className="control-note">
             The model draws regional weights from these curves, then normalizes
             them to 100% in each draw.
@@ -318,7 +347,9 @@ export function InputDashboard({
         <section className="input-panel">
           <div className="input-panel-heading">
             <h3>Deployment windows</h3>
-            <span>Truncated normal</span>
+            <span>
+              {dateLabel(dateAxis[0])}–{dateLabel(dateAxis[1])} · shared axis
+            </span>
           </div>
           {REGIONS.map((region) => {
             const d = config.deploymentDates[region];
@@ -333,9 +364,17 @@ export function InputDashboard({
                   max: dateValue(d.max),
                 }}
                 format={dateLabel}
+                domain={dateAxis}
               />
             );
           })}
+          <div
+            className="input-shared-axis"
+            aria-label={`Shared deployment axis, ${dateLabel(dateAxis[0])} to ${dateLabel(dateAxis[1])}`}
+          >
+            <span>{dateLabel(dateAxis[0])}</span>
+            <span>{dateLabel(dateAxis[1])}</span>
+          </div>
         </section>
       </div>
     </div>

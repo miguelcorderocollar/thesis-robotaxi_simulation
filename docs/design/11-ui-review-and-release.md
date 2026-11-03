@@ -69,7 +69,7 @@ The browser review caught an SVG title hydration mismatch on the initial Inputs 
 
 The later distribution clarification replaced the operating range bars with density curves computed from the same center, standard deviation, and bounds as `sampleTruncatedNormal`. Lower and upper are one standard deviation either side of the center before truncation; they are not percentiles. A slider edit moves the lower parameter and changes the curve immediately. This change affects the input display and explanatory text only.
 
-Regional production weights and deployment dates use that same sampler. Their input panels now display the corresponding density curves and all four range values too. Each row uses its own horizontal scale so a narrow regional range remains readable. The regional panel states that the sampled weights are normalized together after each draw. The annual growth chart retains its compact per-year interval view because it compares up to 29 yearly distributions at once.
+Regional production weights and deployment dates use that same sampler. Their input panels display corresponding density curves and peak values. Regional curves share a percentage axis starting at zero; deployment curves share the earliest minimum and latest maximum date. The panel shows each shared axis once. Exact minimum, lower, upper and maximum values remain in Advanced assumptions and each chart's accessible description. This exposes the difference between regions that separate row scales concealed. The regional panel states that sampled weights are normalized together after each draw. The annual growth chart retains its compact per-year interval view because it compares up to 29 yearly distributions at once.
 
 ## Distribution layout refinement
 
