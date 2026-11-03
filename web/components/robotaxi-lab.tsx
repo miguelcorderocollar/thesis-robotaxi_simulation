@@ -207,7 +207,7 @@ function ScenarioChart({
           className="chart"
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label="Mean forecast and middle 50% uncertainty band. Use the reporting-year controls to inspect values."
+          aria-label="Mean forecast and middle 50% uncertainty band. Use the reporting-year slider to inspect values."
         >
           {ticks.map((tick) => (
             <g key={tick}>
@@ -1303,20 +1303,6 @@ export function RobotaxiLab() {
                 onChange={(value) => setActiveMetric(value as MetricKey)}
               />
             </div>
-            {result && !running && activeMetric !== "milesPerCar" && (
-              <div className="reporting-year">
-                <span>Year</span>
-                <WorkspaceSelect
-                  label="Reporting year"
-                  value={String(selectedYear)}
-                  options={result.years.map((year) => ({
-                    value: String(year),
-                    label: String(year),
-                  }))}
-                  onChange={(value) => setTargetYear(Number(value))}
-                />
-              </div>
-            )}
             {running && result && (
               <LoadingPanel
                 status={status}

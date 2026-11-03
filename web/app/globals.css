@@ -328,16 +328,6 @@ input[type="range"] {
   font-size: clamp(14px, 1.3vw, 17px);
   background: transparent;
 }
-.reporting-year {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.reporting-year .select-trigger {
-  width: 90px;
-}
 .completed-result {
   animation: appear 200ms var(--ease-out);
 }
@@ -1309,15 +1299,6 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   }
   .metric-select .select-trigger {
     font-size: 13px;
-  }
-  .reporting-year {
-    flex-shrink: 0;
-  }
-  .reporting-year .select-trigger {
-    width: 96px;
-  }
-  .reporting-year > span {
-    display: none;
   }
   .hero-panel {
     padding: 18px 12px;
