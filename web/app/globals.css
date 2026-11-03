@@ -1683,3 +1683,13 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
     font-size: 11px;
   }
 }
+
+.info-resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.info-resource-links a {
+  text-decoration: none;
+}

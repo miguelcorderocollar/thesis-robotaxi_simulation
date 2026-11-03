@@ -23,6 +23,8 @@ web/
 3. The worker samples the configured distributions, builds the regional fleet timeline, and calculates revenue, miles, emissions, displacement, time, GDP, and VMT outputs.
 4. The worker returns compact averages and percentile bands to the page.
 
+The workspace keeps the current editable configuration and the last completed run as separate client state. Inputs visualizes the current ranges, growth, regional weights and deployment windows. Results selects one measure and reporting year, with optional regional detail, distributions and annual data. Advanced edits a separate buffer until Apply. Reruns retain the previous result and its configuration snapshot until the worker completes.
+
 The deployed app is static Next.js output plus a browser worker. Vercel serves the page and does not run the Monte Carlo loop on the server.
 
 ## Configuration contract

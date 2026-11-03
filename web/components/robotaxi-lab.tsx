@@ -1157,7 +1157,7 @@ export function RobotaxiLab() {
             className="text-button"
             onClick={() => setInfoOpen(true)}
           >
-            Method <span aria-hidden="true">↗</span>
+            Info <span aria-hidden="true">ⓘ</span>
           </button>
         </nav>
       </header>
@@ -1635,10 +1635,48 @@ function ResultsDashboard({
 
 function InfoDialog({ onClose }: { onClose: () => void }) {
   return (
-    <AnimatedDialog title="Method" className="info-modal" onDismiss={onClose}>
+    <AnimatedDialog
+      title="About this project"
+      className="info-modal"
+      onDismiss={onClose}
+    >
       {(close) => (
         <>
           <div className="info-content">
+            <section>
+              <h3>From Python to the web</h3>
+              <p>
+                This is an interactive visualization of Miguel Cordero Collar’s
+                master’s thesis on a possible Tesla Robotaxi network. The
+                original thesis used a Python model. We brought it to the web so
+                anyone can explore its assumptions and results without setting
+                up Python or running a notebook.
+              </p>
+              <p>
+                The web version runs the simulation in your browser. You can
+                change the inputs, compare outcomes and inspect the uncertainty.
+                The original Python notebook and source data are in the
+                repository.
+              </p>
+              <div className="info-resource-links">
+                <a
+                  className="secondary-button"
+                  href="https://miguelcorderocollar.com/documents/Tesla%20Robotaxi%20-%20Master%20Thesis.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the thesis <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="secondary-button"
+                  href="https://github.com/miguelcorderocollar/thesis-robotaxi_simulation"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </section>
             <section>
               <h3>Thesis reference</h3>
               <p>

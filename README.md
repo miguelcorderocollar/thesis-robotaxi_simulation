@@ -1,51 +1,58 @@
 # Robotaxi thesis lab
 
-This project turns my master thesis into an interactive model of a possible Tesla Robotaxi network.
+An interactive web visualization of Miguel Cordero Collar's master's thesis on a possible Tesla Robotaxi network.
 
-The thesis asks: if autonomous Tesla vehicles join a shared Robotaxi network, how large could the fleet become, and what might that mean for mobility, revenue, emissions, and the wider economy?
+[Explore the model](https://master-thesis.miguelcorderocollar.com/) · [Read the thesis](https://miguelcorderocollar.com/documents/Tesla%20Robotaxi%20-%20Master%20Thesis.pdf)
 
-## What goes in
+The original thesis model was written in Python. This project brings it to the browser so readers can change assumptions, run simulations and explore results without installing Python or opening a notebook. The web engine runs locally in a Web Worker; simulation inputs do not go to a server.
 
-The model combines thesis assumptions with source data for:
+## Explore
 
-- annual Tesla production growth;
-- regional production shares;
-- Robotaxi deployment dates by region;
-- vehicle usage, pricing, costs, platform fees, participation, and lifespan;
-- emissions, vehicle displacement, productivity, GDP, and US vehicle-miles-travelled assumptions.
+The **Inputs** view visualizes operating ranges, annual production growth, regional production weights and deployment windows. The left panel edits the current assumptions; Advanced exposes the full configuration and JSON import/export.
 
-Every input can be edited through the browser app's full configuration JSON.
+Run the model to open **Results**. Select a measure, scrub the reporting year and inspect regional detail, distributions or annual data. Outputs include fleet size, Robotaxi miles, platform and owner revenue, emissions, vehicle displacement, time savings, potential GDP and US vehicle-miles-travelled share. Charts show a mean and the middle 50% of simulated outcomes. Completed results retain the configuration used for that run.
 
-## What comes out
+The thesis inputs are historical research assumptions, not an updated forecast. The browser app does not reproduce every notebook diagnostic. See [scope and verification](docs/design/11-ui-review-and-release.md) for details.
 
-Each Monte Carlo run produces uncertainty bands for:
+## Run locally
 
-- fleet size, production, and discontinued vehicles;
-- Robotaxi miles and Tesla revenue;
-- owner revenue and regional results;
-- CO₂ savings, pollution savings, and cars displaced;
-- hours and years saved, extra GDP, and US VMT share.
-
-## Why it is useful
-
-The model makes the assumptions visible and shows how uncertainty in deployment, production, usage, and economics changes the result. It is useful for exploring the thesis, checking which assumptions matter most, and presenting the research without requiring the original notebook environment.
-
-## Development
-
-The live application is in `web/`. The simulation runs in a browser Web Worker. The original notebook and CSV inputs live under `legacy/`; the Python implementation remains under `model/` as a research reference.
+Use Node.js 24 LTS and npm.
 
 ```bash
 cd web
-npm install
+npm ci
 npm run dev
 ```
 
-Verify changes with:
+Open [localhost:3000](http://localhost:3000). No API keys or environment variables are required.
 
 ```bash
 npm run typecheck
-npm test -- --run
+npm test
 npm run build
+npm start
 ```
 
-See [`docs/architecture.md`](docs/architecture.md) for the repository layout and [`web/README.md`](web/README.md) for the browser configuration contract.
+The regression suite compares the browser engine with notebook-derived Python values using a fixed reference run. Different random-number generators require a 3% Monte Carlo tolerance for means and percentile bands.
+
+## Repository
+
+| Path | Contents |
+| --- | --- |
+| [`web/`](web/) | Next.js interface, TypeScript simulation engine and tests |
+| [`legacy/robotaxi-thesis-model.ipynb`](legacy/robotaxi-thesis-model.ipynb) | Original Python research notebook |
+| [`legacy/data/`](legacy/data/) | Original CSV assumptions and research inputs |
+| [`model/`](model/) | Python reference implementation |
+| [`docs/`](docs/) | Architecture, browser guide and design history |
+
+See the [browser guide](web/README.md) and [architecture](docs/architecture.md) for the configuration contract and model flow.
+
+## Deployment
+
+Vercel serves the app from `web/`. The production branch is `main`; GitHub pushes to that branch deploy to [master-thesis.miguelcorderocollar.com](https://master-thesis.miguelcorderocollar.com/). Simulation runs stay in the browser.
+
+## Contributions and attribution
+
+Bug reports and focused pull requests are welcome. Include reproduction steps and distinguish model changes from presentation changes. Preserve the original notebook and source CSVs when changing the web model, and run the checks above before submitting a change.
+
+The bundled JetBrains Mono font includes its [SIL Open Font License](web/public/fonts/OFL.txt). Research inputs and reference images retain their original provenance. This repository does not currently grant a general open-source license.

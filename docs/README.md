@@ -1,9 +1,10 @@
 # Project documentation
 
-The public application lives in `web/`. It is a Next.js app whose Monte Carlo engine runs in a Web Worker, so simulation work stays in the browser and does not require a Python service.
+- [Browser app guide](../web/README.md): setup, configuration and verification.
+- [Architecture](architecture.md): repository layout and browser worker flow.
+- [Release review](design/11-ui-review-and-release.md): current UI, scope and verification limits.
+- [Feature audit](design/10-feature-completeness-audit.md): historical comparison with the original notebook, with resolved findings identified.
+- [October implementation record](design/09-ui-motion-implementation.md): earlier design and motion decisions, superseded where noted by the release review.
+- [Original thesis notebook](../legacy/robotaxi-thesis-model.ipynb): Python research model.
 
-- [Architecture](architecture.md): repository layout and runtime data flow.
-- [Browser app guide](../web/README.md): local development, configuration, and tests.
-- [Thesis notebook](../legacy/robotaxi-thesis-model.ipynb): the original research model.
-
-The Python code under `model/` remains as a reference implementation for research comparisons. It is not part of the deployed application.
+The public application lives in `web/`. Its simulation engine runs in a browser Web Worker. The Python code under `model/` remains a research reference and is not the deployed runtime.
