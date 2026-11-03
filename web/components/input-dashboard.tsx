@@ -235,11 +235,7 @@ export function InputDashboard({
           ))}
           {growth.map((r, i) => (
             <g key={years[i]}>
-              <title>
-                {years[i]}: minimum {number(r.min * 100)}%, lower{" "}
-                {number(r.bear * 100)}%, upper {number(r.bull * 100)}%, maximum{" "}
-                {number(r.max * 100)}%
-              </title>
+              <title>{`${years[i]}: minimum ${number(r.min * 100)}%, lower ${number(r.bear * 100)}%, upper ${number(r.bull * 100)}%, maximum ${number(r.max * 100)}%`}</title>
               <line
                 x1={gx(i)}
                 x2={gx(i)}

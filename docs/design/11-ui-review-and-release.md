@@ -64,3 +64,5 @@ The main canvas now opens on Inputs. It visualizes all ten operating ranges, ann
 Inputs and Results are the two canvas views. Run opens Results; returning to Inputs preserves the completed result. Current inputs update immediately when the left controls change. A status line distinguishes unrun inputs, inputs matching the completed run, and edits made since that run. Advanced editor changes appear after Apply.
 
 Verified production behavior: changing participation from 25% to 26% updates the range visualization; Run opens Results and completes; returning to Inputs reports matching inputs; another edit reports that Results use previous inputs. Type checking and production build pass. Desktop and narrow mobile layouts were visually reviewed, including growth-axis labels and shared scales. Mobile document widths matched, with no horizontal overflow. No simulation math or defaults changed.
+
+The browser review caught an SVG title hydration mismatch on the initial Inputs page. Rendering each chart title as one string fixed it. Reloads of the development and rebuilt production pages then produced no new hydration errors.
