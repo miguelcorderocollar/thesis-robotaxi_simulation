@@ -1620,12 +1620,6 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   color: var(--muted);
   font-size: 10px;
 }
-.input-range-bounds {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--muted);
-}
 .input-panel > .control-note {
   margin: 24px 0 0;
 }
