@@ -1662,3 +1662,24 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
     margin-bottom: 24px;
   }
 }
+
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.topbar-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .topbar-links {
+    gap: 14px;
+  }
+  .topbar-links .text-button {
+    font-size: 11px;
+  }
+}

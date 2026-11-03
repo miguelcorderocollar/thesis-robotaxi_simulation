@@ -1143,13 +1143,23 @@ export function RobotaxiLab() {
           <img src="/uncertainty-mark.svg" alt="" width="32" height="32" />
           <strong>Robotaxi thesis lab</strong>
         </a>
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => setInfoOpen(true)}
-        >
-          Method <span aria-hidden="true">↗</span>
-        </button>
+        <nav className="topbar-links" aria-label="Resources">
+          <a
+            className="text-button"
+            href="https://miguelcorderocollar.com/documents/Tesla%20Robotaxi%20-%20Master%20Thesis.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Thesis <span aria-hidden="true">↗</span>
+          </a>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setInfoOpen(true)}
+          >
+            Method <span aria-hidden="true">↗</span>
+          </button>
+        </nav>
       </header>
       <div className="app-grid" id="top">
         <button

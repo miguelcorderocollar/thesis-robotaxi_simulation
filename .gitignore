@@ -149,3 +149,4 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
+.vercel
