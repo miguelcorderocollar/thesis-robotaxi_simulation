@@ -112,7 +112,7 @@ export function sensitivityFactors(): SensitivityFactor[] {
       id: "production-growth",
       label: "Production growth",
       group: "production growth",
-      summary: "Cumulative growth factor: product of (1 + growth) over 2022 to the reporting year.",
+      summary: "Cumulative production from 2022 to the reporting year, relative to 2021 production: the sum over years of the product of (1 + growth) up to each year.",
     },
     ...REGIONS.map((region) => ({
       id: `share-${slug(region)}`,
@@ -137,8 +137,12 @@ function factorValues(draws: SimulationDraws, yearIndex: number): Float64Array[]
   const growth = new Float64Array(count);
   for (let draw = 0; draw < count; draw += 1) {
     let product = 1;
-    for (let year = 0; year <= yearIndex; year += 1) product *= 1 + inputs.growthByYear[draw][year];
-    growth[draw] = product;
+    let cumulative = 0;
+    for (let year = 0; year <= yearIndex; year += 1) {
+      product *= 1 + inputs.growthByYear[draw][year];
+      cumulative += product;
+    }
+    growth[draw] = cumulative;
   }
   columns.push(growth);
   for (const region of REGIONS) {
@@ -382,7 +386,7 @@ export interface SensitivityStability {
   maxStandardizedDifference: number;
   /**
    * Order swaps between two drivers (|rho| ≥ `threshold`) whose gap in the
-   * reference run was larger than `tieMargin` combined standard errors, as
+   * first run of a pair was larger than `tieMargin` combined standard errors, as
    * "output@year: a > b". Swaps inside that margin are statistical ties and
    * are listed in `ties` instead.
    */
@@ -392,17 +396,20 @@ export interface SensitivityStability {
   tieMargin: number;
 }
 
-/** Compares runs that differ only in seed; the first run is the reference. */
+/** Compares every pair of runs that differ only in seed. */
 export function compareSensitivity(runs: SensitivityResult[], threshold = 0.1, tieMargin = 3): SensitivityStability {
   let maxAbsRhoDifference = 0;
   let maxStandardizedDifference = 0;
   const rankingDisagreements = new Set<string>();
   const ties = new Set<string>();
-  const [reference, ...others] = runs;
-  for (const [index, output] of reference.outputs.entries()) {
-    const label = `${output.output}@${output.year}`;
-    const drivers = output.factors.filter((factor) => Math.abs(factor.rho) >= threshold);
-    for (const other of others) {
+  const pairs: Array<[SensitivityResult, SensitivityResult]> = [];
+  for (let first = 0; first < runs.length; first += 1) {
+    for (let second = first + 1; second < runs.length; second += 1) pairs.push([runs[first], runs[second]]);
+  }
+  for (const [reference, other] of pairs) {
+    for (const [index, output] of reference.outputs.entries()) {
+      const label = `${output.output}@${output.year}`;
+      const drivers = output.factors.filter((factor) => Math.abs(factor.rho) >= threshold);
       const otherOutput = other.outputs[index];
       if (otherOutput.output !== output.output || otherOutput.year !== output.year) {
         throw new Error("Sensitivity runs must cover the same outputs and years.");
@@ -413,10 +420,11 @@ export function compareSensitivity(runs: SensitivityResult[], threshold = 0.1, t
         if (!match) throw new Error(`Missing factor ${factor.factorId}.`);
         const difference = Math.abs(factor.rho - match.rho);
         maxAbsRhoDifference = Math.max(maxAbsRhoDifference, difference);
-        maxStandardizedDifference = Math.max(
-          maxStandardizedDifference,
-          difference / Math.hypot(factor.rhoStandardError, match.rhoStandardError),
-        );
+        // A factor that fully determines the output (|rho| = 1) has zero standard error in both runs.
+        const combinedError = Math.hypot(factor.rhoStandardError, match.rhoStandardError);
+        if (combinedError > 0) {
+          maxStandardizedDifference = Math.max(maxStandardizedDifference, difference / combinedError);
+        }
       }
       for (let higher = 0; higher < drivers.length; higher += 1) {
         for (let lower = higher + 1; lower < drivers.length; lower += 1) {

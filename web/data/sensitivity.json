@@ -15,7 +15,7 @@
       2030,
       2039
     ],
-    "generatedAt": "2026-12-06T17:59:45.661Z",
+    "generatedAt": "2026-12-06T18:09:48.114Z",
     "caveat": "These are properties of the model under the 2021 thesis assumptions, not real-world forecasts.",
     "documentation": "docs/sensitivity-method.md"
   },
@@ -106,7 +106,7 @@
       "id": "production-growth",
       "label": "Production growth",
       "group": "production growth",
-      "summary": "Cumulative growth factor: product of (1 + growth) over 2022 to the reporting year."
+      "summary": "Cumulative production from 2022 to the reporting year, relative to 2021 production: the sum over years of the product of (1 + growth) up to each year."
     },
     {
       "id": "share-usa",
@@ -174,7 +174,7 @@
       "output": "robotaxiMiles",
       "year": 2025,
       "mean": 96182900000,
-      "rankRegressionR2": 0.8959,
+      "rankRegressionR2": 0.8976,
       "factors": [
         {
           "factorId": "hours-day",
@@ -220,10 +220,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.1434,
-          "rhoStandardError": 0.00696,
-          "lowMean": 88415800000,
-          "highMean": 103507000000
+          "rho": 0.1513,
+          "rhoStandardError": 0.00695,
+          "lowMean": 88148700000,
+          "highMean": 104168000000
         },
         {
           "factorId": "launch-china",
@@ -329,7 +329,7 @@
       "output": "revenue",
       "year": 2025,
       "mean": 26548500000,
-      "rankRegressionR2": 0.9012,
+      "rankRegressionR2": 0.9024,
       "factors": [
         {
           "factorId": "hours-day",
@@ -389,10 +389,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.125,
-          "rhoStandardError": 0.00699,
-          "lowMean": 24437900000,
-          "highMean": 28391700000
+          "rho": 0.1304,
+          "rhoStandardError": 0.00698,
+          "lowMean": 24321800000,
+          "highMean": 28603900000
         },
         {
           "factorId": "price-mile-asia",
@@ -484,14 +484,14 @@
       "output": "fleet",
       "year": 2025,
       "mean": 13897200,
-      "rankRegressionR2": 0.9197,
+      "rankRegressionR2": 1,
       "factors": [
         {
           "factorId": "production-growth",
-          "rho": 0.9589,
-          "rhoStandardError": 0.000687,
-          "lowMean": 12781100,
-          "highMean": 15040200
+          "rho": 1,
+          "rhoStandardError": 0,
+          "lowMean": 12741400,
+          "highMean": 15086100
         },
         {
           "factorId": "share-apac-excl-china",
@@ -639,7 +639,7 @@
       "output": "co2Saved",
       "year": 2025,
       "mean": 19622000,
-      "rankRegressionR2": 0.8955,
+      "rankRegressionR2": 0.8971,
       "factors": [
         {
           "factorId": "hours-day",
@@ -685,10 +685,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.138,
-          "rhoStandardError": 0.00697,
-          "lowMean": 18052000,
-          "highMean": 21107200
+          "rho": 0.1452,
+          "rhoStandardError": 0.00696,
+          "lowMean": 17987800,
+          "highMean": 21248700
         },
         {
           "factorId": "launch-china",
@@ -794,7 +794,7 @@
       "output": "usPercentageVmt",
       "year": 2025,
       "mean": 0.0116164,
-      "rankRegressionR2": 0.8724,
+      "rankRegressionR2": 0.8741,
       "factors": [
         {
           "factorId": "hours-day",
@@ -833,10 +833,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.1417,
-          "rhoStandardError": 0.00696,
-          "lowMean": 0.0107423,
-          "highMean": 0.0124327
+          "rho": 0.1515,
+          "rhoStandardError": 0.00695,
+          "lowMean": 0.0106888,
+          "highMean": 0.0124914
         },
         {
           "factorId": "launch-usa",
@@ -949,7 +949,7 @@
       "output": "robotaxiMiles",
       "year": 2030,
       "mean": 559614000000,
-      "rankRegressionR2": 0.9335,
+      "rankRegressionR2": 0.9377,
       "factors": [
         {
           "factorId": "hours-day",
@@ -981,10 +981,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.2505,
-          "rhoStandardError": 0.00673,
-          "lowMean": 489814000000,
-          "highMean": 635634000000
+          "rho": 0.2591,
+          "rhoStandardError": 0.00671,
+          "lowMean": 487607000000,
+          "highMean": 637970000000
         },
         {
           "factorId": "days-week",
@@ -1104,7 +1104,7 @@
       "output": "revenue",
       "year": 2030,
       "mean": 155159000000,
-      "rankRegressionR2": 0.9301,
+      "rankRegressionR2": 0.9332,
       "factors": [
         {
           "factorId": "hours-day",
@@ -1150,10 +1150,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.2182,
-          "rhoStandardError": 0.00681,
-          "lowMean": 135600000000,
-          "highMean": 175579000000
+          "rho": 0.2251,
+          "rhoStandardError": 0.0068,
+          "lowMean": 134832000000,
+          "highMean": 176474000000
         },
         {
           "factorId": "days-week",
@@ -1259,14 +1259,14 @@
       "output": "fleet",
       "year": 2030,
       "mean": 69329300,
-      "rankRegressionR2": 0.932,
+      "rankRegressionR2": 0.9997,
       "factors": [
         {
           "factorId": "production-growth",
-          "rho": 0.9653,
-          "rhoStandardError": 0.000584,
-          "lowMean": 60579300,
-          "highMean": 78655900
+          "rho": 0.9999,
+          "rhoStandardError": 0.00000258,
+          "lowMean": 60298500,
+          "highMean": 78966600
         },
         {
           "factorId": "share-apac-excl-china",
@@ -1414,7 +1414,7 @@
       "output": "co2Saved",
       "year": 2030,
       "mean": 116114000,
-      "rankRegressionR2": 0.9334,
+      "rankRegressionR2": 0.9377,
       "factors": [
         {
           "factorId": "hours-day",
@@ -1446,10 +1446,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.2509,
-          "rhoStandardError": 0.00673,
-          "lowMean": 101606000,
-          "highMean": 131921000
+          "rho": 0.2595,
+          "rhoStandardError": 0.00671,
+          "lowMean": 101157000,
+          "highMean": 132393000
         },
         {
           "factorId": "days-week",
@@ -1569,7 +1569,7 @@
       "output": "usPercentageVmt",
       "year": 2030,
       "mean": 0.0565038,
-      "rankRegressionR2": 0.932,
+      "rankRegressionR2": 0.9362,
       "factors": [
         {
           "factorId": "hours-day",
@@ -1601,10 +1601,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.2469,
-          "rhoStandardError": 0.00674,
-          "lowMean": 0.0495481,
-          "highMean": 0.0640825
+          "rho": 0.2552,
+          "rhoStandardError": 0.00672,
+          "lowMean": 0.0493226,
+          "highMean": 0.0643057
         },
         {
           "factorId": "days-week",
@@ -1724,7 +1724,7 @@
       "output": "robotaxiMiles",
       "year": 2039,
       "mean": 1707680000000,
-      "rankRegressionR2": 0.9353,
+      "rankRegressionR2": 0.9363,
       "factors": [
         {
           "factorId": "hours-day",
@@ -1756,10 +1756,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.3104,
+          "rho": 0.3112,
           "rhoStandardError": 0.00654,
-          "lowMean": 1438890000000,
-          "highMean": 1996710000000
+          "lowMean": 1436080000000,
+          "highMean": 2002200000000
         },
         {
           "factorId": "days-week",
@@ -1879,7 +1879,7 @@
       "output": "revenue",
       "year": 2039,
       "mean": 473189000000,
-      "rankRegressionR2": 0.9317,
+      "rankRegressionR2": 0.9324,
       "factors": [
         {
           "factorId": "hours-day",
@@ -1925,10 +1925,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.2703,
+          "rho": 0.2714,
           "rhoStandardError": 0.00667,
-          "lowMean": 398244000000,
-          "highMean": 551899000000
+          "lowMean": 397432000000,
+          "highMean": 552852000000
         },
         {
           "factorId": "days-week",
@@ -2034,14 +2034,14 @@
       "output": "fleet",
       "year": 2039,
       "mean": 211549000,
-      "rankRegressionR2": 0.9613,
+      "rankRegressionR2": 0.9693,
       "factors": [
         {
           "factorId": "production-growth",
-          "rho": 0.8659,
-          "rhoStandardError": 0.00207,
-          "lowMean": 177738000,
-          "highMean": 248158000
+          "rho": 0.869,
+          "rhoStandardError": 0.00203,
+          "lowMean": 177476000,
+          "highMean": 248214000
         },
         {
           "factorId": "car-lifespan",
@@ -2189,7 +2189,7 @@
       "output": "co2Saved",
       "year": 2039,
       "mean": 354374000,
-      "rankRegressionR2": 0.9353,
+      "rankRegressionR2": 0.9363,
       "factors": [
         {
           "factorId": "hours-day",
@@ -2221,10 +2221,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.3106,
+          "rho": 0.3114,
           "rhoStandardError": 0.00654,
-          "lowMean": 298573000,
-          "highMean": 414406000
+          "lowMean": 297976000,
+          "highMean": 415520000
         },
         {
           "factorId": "days-week",
@@ -2344,7 +2344,7 @@
       "output": "usPercentageVmt",
       "year": 2039,
       "mean": 0.170997,
-      "rankRegressionR2": 0.9333,
+      "rankRegressionR2": 0.9344,
       "factors": [
         {
           "factorId": "hours-day",
@@ -2376,10 +2376,10 @@
         },
         {
           "factorId": "production-growth",
-          "rho": 0.3086,
+          "rho": 0.3095,
           "rhoStandardError": 0.00655,
-          "lowMean": 0.144207,
-          "highMean": 0.199727
+          "lowMean": 0.143927,
+          "highMean": 0.200325
         },
         {
           "factorId": "days-week",
@@ -2507,12 +2507,13 @@
     "rankingDisagreements": [],
     "ties": [
       "robotaxiMiles@2025: launch-europe > miles-hour",
-      "revenue@2025: network-participation > launch-europe",
       "revenue@2030: network-participation > ocupacy",
       "robotaxiMiles@2039: network-participation > ocupacy",
       "revenue@2039: network-participation > ocupacy",
       "co2Saved@2039: network-participation > ocupacy",
-      "usPercentageVmt@2039: network-participation > ocupacy"
+      "usPercentageVmt@2039: network-participation > ocupacy",
+      "revenue@2025: network-participation > launch-europe",
+      "robotaxiMiles@2025: miles-hour > launch-europe"
     ],
     "threshold": 0.1,
     "tieMargin": 3,
