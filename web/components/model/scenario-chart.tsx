@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatCompact } from "../../lib/format";
+import { formatAxisTick, formatCompact } from "../../lib/format";
+import { niceTicks } from "../../lib/ticks";
 import type { ScenarioSeries } from "../../lib/types";
 
 export function ScenarioChart({
@@ -41,9 +42,9 @@ export function ScenarioChart({
   const values = [...series.p25, ...series.p75, ...series.average];
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const span = Math.max(max - min, Math.abs(max) * 0.03, 1);
-  const yMin = min >= 0 ? 0 : min - span * 0.08;
-  const yMax = max === 0 && min === 0 ? 1 : max + span * 0.08;
+  const scale = niceTicks(min >= 0 ? 0 : min, max, width < 500 ? 3 : 5);
+  const yMin = scale.min;
+  const yMax = scale.max;
   const x = (index: number) =>
     padding.left +
     (years.length === 1 ? 0.5 : index / (years.length - 1)) *
@@ -74,9 +75,7 @@ export function ScenarioChart({
       Math.round((index / (width < 500 ? 2 : 5)) * (years.length - 1)),
     ),
   );
-  const ticks = (width < 500 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map(
-    (fraction) => yMin + (yMax - yMin) * fraction,
-  );
+  const ticks = scale.ticks;
   const pointerIndex = (event: React.MouseEvent<SVGRectElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     const fraction = Math.min(
@@ -110,7 +109,7 @@ export function ScenarioChart({
                 textAnchor="end"
                 className="chart-label"
               >
-                {formatter(tick)}
+                {formatAxisTick(formatter(tick))}
               </text>
             </g>
           ))}

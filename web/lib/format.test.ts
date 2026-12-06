@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatAxisTick,
   formatCompact,
+  formatDays,
+  formatMph,
+  formatYears,
   formatDollars,
   formatFarePerMile,
   formatHours,
@@ -40,8 +44,30 @@ describe("number formatters", () => {
 
   it("formats slider displays", () => {
     expect(formatHours(8)).toBe("8.0 h");
-    expect(formatFarePerMile(0.8)).toBe("$0.80 / mi");
+    expect(formatFarePerMile(0.8)).toBe("$0.80/mi");
     expect(formatOneDecimal(1.26)).toBe("1.3");
+  });
+
+  it("uses one fixed-precision formatter per unit", () => {
+    expect(formatPercent(0.3)).toBe("30.0%");
+    expect(formatPercent(0.3)).not.toContain(" ");
+    expect(formatPercent(0.3, 0)).toBe("30%");
+    expect(formatFarePerMile(1)).toBe("$1.00/mi");
+    expect(formatDays(6.06)).toBe("6.1 days");
+    expect(formatDays(7)).toBe("7.0 days");
+    expect(formatYears(10.26)).toBe("10.3 years");
+    expect(formatHours(10.46)).toBe("10.5 h");
+    expect(formatMph(35)).toBe("35.0 mph");
+  });
+
+  it("trims trailing zeros on axis ticks only", () => {
+    expect(formatAxisTick("$500.0B")).toBe("$500B");
+    expect(formatAxisTick("1.0T")).toBe("1T");
+    expect(formatAxisTick("$0.0")).toBe("$0");
+    expect(formatAxisTick("2.5T")).toBe("2.5T");
+    expect(formatAxisTick("25.0%")).toBe("25%");
+    expect(formatAxisTick("10.0")).toBe("10");
+    expect(formatAxisTick("100")).toBe("100");
   });
 
   it("formats table cells and runtimes", () => {

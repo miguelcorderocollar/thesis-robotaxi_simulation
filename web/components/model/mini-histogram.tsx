@@ -1,5 +1,6 @@
-import { formatDollars } from "../../lib/format";
+import { formatAxisTick, formatDollars } from "../../lib/format";
 import { quantile } from "../../lib/stats";
+import { niceTicks } from "../../lib/ticks";
 
 export function MiniHistogram({
   label,
@@ -14,8 +15,8 @@ export function MiniHistogram({
   domain: [number, number];
   formatter?: (value: number) => string;
 }) {
-  const [min, max] = domain;
-  const span = Math.max(max - min, 1);
+  const { min, max } = niceTicks(domain[0], domain[1], 3);
+  const span = max - min;
   const bins = Array.from({ length: 12 }, () => 0);
   values.forEach((value) => {
     bins[
@@ -41,8 +42,8 @@ export function MiniHistogram({
         ))}
       </div>
       <div className="histogram-axis">
-        <span>{formatter(min)}</span>
-        <span>{formatter(max)}</span>
+        <span>{formatAxisTick(formatter(min))}</span>
+        <span>{formatAxisTick(formatter(max))}</span>
       </div>
     </div>
   );

@@ -2,6 +2,21 @@
 
 import { useEffect, useRef } from "react";
 
+const OUTLINE_SRC = "/robotaxi-outline.svg";
+let warmImage: HTMLImageElement | undefined;
+
+/**
+ * Fetch the car outline in the background so it paints the moment Run is
+ * pressed. Unlike a <link rel="preload">, this raises no "preloaded but not
+ * used" warning when the visitor never runs the model.
+ */
+export function warmLoadingCar() {
+  if (warmImage || typeof Image === "undefined") return;
+  warmImage = new Image();
+  warmImage.decoding = "async";
+  warmImage.src = OUTLINE_SRC;
+}
+
 /** Keep the original vector crisp and visible before the moving highlight starts. */
 export function LoadingCar({ paused }: { paused: boolean }) {
   const car = useRef<HTMLDivElement>(null);
@@ -28,7 +43,7 @@ export function LoadingCar({ paused }: { paused: boolean }) {
       aria-hidden="true"
     >
       <img
-        src="/robotaxi-outline.svg"
+        src={OUTLINE_SRC}
         alt=""
         width="1848"
         height="559"
