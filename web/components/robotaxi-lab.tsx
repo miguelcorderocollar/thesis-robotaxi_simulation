@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { InputDashboard } from "./input-dashboard";
-import { WorkspaceSelect } from "./workspace-select";
 import { AdvancedEditor } from "./model/advanced-editor";
 import { AppTopbar } from "./model/app-topbar";
 import { AssumptionsPanel } from "./model/assumptions-panel";
 import { InfoDialog } from "./model/info-dialog";
 import { LoadingPanel } from "./model/loading-panel";
-import { metricItems, yearIndex, type MetricKey } from "./model/metrics";
+import { MobileRunBar } from "./model/mobile-run-bar";
+import { yearIndex, type MetricKey } from "./model/metrics";
+import { ResultHeader } from "./model/result-header";
 import { ResultsDashboard } from "./model/results-dashboard";
 import { cloneConfig } from "../lib/clone-config";
 import {
@@ -38,7 +39,11 @@ export function RobotaxiLab() {
   const [targetYear, setTargetYear] = useState(2030);
   const [status, setStatus] = useState("");
   const [running, setRunning] = useState(false);
-  const [canvasView, setCanvasView] = useState<"inputs" | "results">("inputs");
+  const [canvasView, setCanvasView] = useState<"inputs" | "results">(
+    "results",
+  );
+  // True until the first-load reference run has been started.
+  const [booting, setBooting] = useState(true);
   const [activeMetric, setActiveMetric] = useState<MetricKey>("miles");
   const [mobileInputs, setMobileInputs] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -51,6 +56,7 @@ export function RobotaxiLab() {
   const [activeDraws, setActiveDraws] = useState(DEFAULT_CONFIG.numSimulations);
   const advancedBaseline = useRef(JSON.stringify(DEFAULT_CONFIG));
   const workerRef = useRef<Worker | null>(null);
+  const autoRunRef = useRef(false);
   const errors = useMemo(() => validateConfig(config), [config]);
   const selectedYear = result?.years.includes(targetYear)
     ? targetYear
@@ -74,13 +80,29 @@ export function RobotaxiLab() {
     },
     [],
   );
-  const run = () => {
+  // A failed first-load run falls back to the Inputs view.
+  const failRun = (message: string) => {
+    setRunning(false);
+    setStatus(message);
+    if (autoRunRef.current) {
+      autoRunRef.current = false;
+      setCanvasView("inputs");
+    }
+  };
+  const startRun = (auto: boolean) => {
     if (errors.length || running) return;
+    autoRunRef.current = auto;
     const snapshot = cloneConfig(config);
     workerRef.current?.terminate();
-    const worker = new Worker(
-      new URL("../lib/simulation.worker.ts", import.meta.url),
-    );
+    let worker: Worker;
+    try {
+      worker = new Worker(
+        new URL("../lib/simulation.worker.ts", import.meta.url),
+      );
+    } catch {
+      failRun("Run failed. Try again.");
+      return;
+    }
     workerRef.current = worker;
     setMobileInputs(false);
     setRunning(true);
@@ -95,6 +117,7 @@ export function RobotaxiLab() {
         setResult(message.result);
         setLastRunConfig(snapshot);
         setRunNumber((value) => value + 1);
+        autoRunRef.current = false;
         setRunning(false);
         setStatus(
           `Completed in ${formatSeconds(message.result.runtimeMs)}`,
@@ -102,22 +125,28 @@ export function RobotaxiLab() {
         workerRef.current = null;
         worker.terminate();
       } else {
-        setRunning(false);
-        setStatus(message.message);
+        failRun(message.message);
         workerRef.current = null;
         worker.terminate();
       }
     };
     worker.onerror = () => {
       if (workerRef.current !== worker) return;
-      setRunning(false);
-      setStatus("Run failed. Try again.");
+      failRun("Run failed. Try again.");
       workerRef.current = null;
       worker.terminate();
     };
     worker.postMessage({ config: snapshot });
   };
+  const run = () => startRun(false);
+  useEffect(() => {
+    // Open on Results: run the thesis reference configuration once on load.
+    startRun(true);
+    setBooting(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const cancel = () => {
+    autoRunRef.current = false;
     workerRef.current?.terminate();
     workerRef.current = null;
     setRunning(false);
@@ -194,25 +223,35 @@ export function RobotaxiLab() {
           aria-label="Model workspace"
         >
           <h1 className="sr-only">Simulation workspace</h1>
-          <div
-            className="canvas-view-switch"
-            role="group"
-            aria-label="Workspace view"
-          >
-            <button
-              type="button"
-              aria-pressed={canvasView === "inputs"}
-              onClick={() => setCanvasView("inputs")}
+          <div className="canvas-top">
+            <div
+              className="canvas-view-switch"
+              role="group"
+              aria-label="Workspace view"
             >
-              Inputs
-            </button>
-            <button
-              type="button"
-              aria-pressed={canvasView === "results"}
-              onClick={() => setCanvasView("results")}
-            >
-              Results
-            </button>
+              <button
+                type="button"
+                aria-pressed={canvasView === "inputs"}
+                onClick={() => setCanvasView("inputs")}
+              >
+                Inputs
+              </button>
+              <button
+                type="button"
+                aria-pressed={canvasView === "results"}
+                onClick={() => setCanvasView("results")}
+              >
+                Results
+              </button>
+            </div>
+            {running && result && canvasView === "results" && (
+              <LoadingPanel
+                status={status}
+                draws={activeDraws}
+                onCancel={cancel}
+                compact
+              />
+            )}
           </div>
           {canvasView === "inputs" ? (
             <InputDashboard
@@ -223,34 +262,21 @@ export function RobotaxiLab() {
             />
           ) : (
             <>
-              <div className="result-toolbar">
-                <div className="metric-select">
-                  <WorkspaceSelect
-                    label="Measure"
-                    value={activeMetric}
-                    options={metricItems.map((item) => ({
-                      value: item.key,
-                      label: item.label,
-                      group: item.category,
-                    }))}
-                    onChange={(value) => setActiveMetric(value as MetricKey)}
-                  />
-                </div>
-                {running && result && (
-                  <LoadingPanel
-                    status={status}
-                    draws={activeDraws}
-                    onCancel={cancel}
-                    compact
-                  />
-                )}
-              </div>
+              <ResultHeader
+                activeMetric={activeMetric}
+                onMetric={setActiveMetric}
+                result={result}
+                runConfig={lastRunConfig}
+                selectedYear={selectedYear}
+                stale={draftChanged}
+              />
               {running && !result && (
                 <LoadingPanel
                   status={status}
                   draws={activeDraws}
                   onCancel={cancel}
                   compact={false}
+                  delayVisual
                 />
               )}
               {result ? (
@@ -267,7 +293,6 @@ export function RobotaxiLab() {
                     onPin={(index) => setTargetYear(result.years[index])}
                     onYear={setTargetYear}
                     runConfig={lastRunConfig!}
-                    stale={draftChanged}
                     onAdvanced={openAdvanced}
                   />
                   <footer className="app-footer">
@@ -281,7 +306,7 @@ export function RobotaxiLab() {
                     </span>
                   </footer>
                 </div>
-              ) : !running ? (
+              ) : !running && !booting ? (
                 <section className="empty-state" aria-label="No simulation yet">
                   <div className="empty-chart" aria-hidden="true">
                     <i />
@@ -304,6 +329,15 @@ export function RobotaxiLab() {
           )}
         </main>
       </div>
+      <MobileRunBar
+        running={running}
+        errors={errors}
+        status={status}
+        draftChanged={draftChanged}
+        hasResult={Boolean(result)}
+        runShape={`2022–${config.yearsToSimulate} · ${config.numSimulations.toLocaleString()} draws`}
+        onRun={run}
+      />
       {advancedOpen && (
         <AdvancedEditor
           configJson={configJson}

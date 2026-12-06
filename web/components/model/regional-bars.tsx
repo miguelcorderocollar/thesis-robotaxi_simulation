@@ -94,20 +94,21 @@ export function RegionalBars({
                 (asPercentage &&
                   (runConfig.impact.gdpByRegion[region] ?? 0) <= 0)));
           return (
-            <div className="regional-row" key={region}>
-              <div>
-                <span>
-                  <i style={{ color: colors[index] }}>●</i> {region}
-                </span>
-                <strong>
-                  {missing
-                    ? "Not modeled"
-                    : formatter(series.average[selectedIndex])}
-                </strong>
-              </div>
-              {!missing && (
+            <div
+              className={`regional-row ${missing ? "missing" : ""}`}
+              key={region}
+            >
+              <span className="regional-name">
+                <i style={{ color: colors[index] }} aria-hidden="true">
+                  ●
+                </i>{" "}
+                {region}
+              </span>
+              {missing ? (
+                <strong className="regional-missing">Not modeled</strong>
+              ) : (
                 <>
-                  <div className="regional-track">
+                  <div className="regional-track" aria-hidden="true">
                     <i
                       style={{
                         width: `${(Math.abs(series.average[selectedIndex]) / max) * 100}%`,
@@ -115,6 +116,7 @@ export function RegionalBars({
                       }}
                     />
                   </div>
+                  <strong>{formatter(series.average[selectedIndex])}</strong>
                   <small>
                     Middle 50% · {formatter(series.p25[selectedIndex])} to{" "}
                     {formatter(series.p75[selectedIndex])}

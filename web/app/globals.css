@@ -334,21 +334,37 @@ input[type="range"] {
   padding: 32px clamp(24px, 3.5vw, 56px) 48px;
   min-width: 0;
 }
-.result-toolbar {
+.result-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-5);
 }
 .metric-select {
-  min-width: 0;
-  width: min(450px, 100%);
+  flex: 0 1 340px;
+  min-width: min(100%, 220px);
 }
 .metric-select .select-trigger {
   width: 100%;
-  font-size: clamp(14px, 1.3vw, 17px);
+  font-size: var(--text-md);
   background: transparent;
+}
+.result-context {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.result-context > span + span::before {
+  content: "·";
+  margin: 0 var(--space-3);
+  color: var(--dim);
 }
 .completed-result {
   animation: appear 200ms var(--ease-out);
@@ -371,19 +387,11 @@ html[data-input="keyboard"] .status-copy {
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
 }
-.metric-context {
-  display: flex;
-  gap: var(--space-4);
-  justify-content: space-between;
-  flex-wrap: wrap;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
 .result-summary {
   display: flex;
   align-items: flex-end;
   gap: 40px;
-  margin: var(--space-5) 0 var(--space-6);
+  margin: 0 0 var(--space-6);
 }
 .result-summary > div {
   display: grid;
@@ -537,34 +545,77 @@ html[data-input="keyboard"] .status-copy {
   background: #363030;
   color: #fff;
 }
-.regional-bars {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6) var(--space-8);
-  padding-top: var(--space-1);
+.regional-section {
+  padding: var(--space-5) 0 var(--space-6);
+  border-bottom: 1px solid var(--line);
 }
-.regional-row > div:first-child {
+.regional-heading {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.regional-heading h2 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+.regional-heading span {
+  color: var(--muted);
   font-size: var(--text-sm);
+}
+.regional-section .regional-display {
+  margin-bottom: var(--space-4);
+}
+.regional-bars {
+  display: grid;
+  gap: var(--space-3);
+}
+.regional-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 88px;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  font-size: var(--text-sm);
+}
+.regional-row .regional-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.regional-row .regional-name i {
+  font-style: normal;
+  line-height: 1;
 }
 .regional-row strong {
   font-weight: 400;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
-.regional-row i {
-  font-style: normal;
+.regional-row.missing .regional-name,
+.regional-row.missing strong {
+  color: var(--muted);
 }
 .regional-track {
-  height: 4px;
+  height: 6px;
   background: #333;
-  margin: 10px 0;
+  border-radius: 3px;
+  overflow: hidden;
 }
 .regional-track i {
   display: block;
   height: 100%;
+  font-style: normal;
+}
+.regional-row .regional-missing {
+  grid-column: 2 / -1;
+  text-align: left;
 }
 .regional-row small {
+  grid-column: 2 / -1;
   font-size: var(--text-xs);
   color: var(--muted);
 }
@@ -719,24 +770,56 @@ thead {
 .loading-car[data-offscreen] .loading-car-scan span {
   animation-play-state: paused;
 }
-/* Reruns share the toolbar and leave the completed result in place. */
+/* Fast runs and reruns show a compact inline status and keep the result. */
+.canvas-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+.canvas-top .canvas-view-switch {
+  margin-bottom: 0;
+  flex: none;
+}
 .loading-panel.compact {
   flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-4);
   border: 0;
   padding: 0;
-  margin: 0;
+  margin: 0 0 var(--space-5);
   min-height: 44px;
   background: transparent;
 }
+.canvas-top .loading-panel.compact {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
 .loading-panel.compact .loading-copy {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+  min-width: 0;
+  text-align: left;
   overflow: hidden;
-  clip-path: inset(50%);
+}
+.loading-panel.compact .loading-copy p {
+  margin: 0;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loading-panel.compact .run-meta {
+  display: none;
 }
 .loading-panel.compact .loading-actions {
   width: auto;
+  flex: none;
+}
+.loading-panel.compact .secondary-button {
+  min-height: 36px;
+  padding: 4px var(--space-3);
+  font-size: var(--text-sm);
 }
 .owner-histograms {
   display: grid;
@@ -1211,7 +1294,8 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   margin: 0;
 }
 .editor-mobile-nav,
-.mobile-input-toggle {
+.mobile-input-toggle,
+.mobile-run-bar {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1254,9 +1338,6 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .interval-value strong {
     font-size: var(--text-base);
   }
-  .regional-bars {
-    grid-template-columns: 1fr;
-  }
   .legend-hint {
     display: none;
   }
@@ -1298,6 +1379,52 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .controls-panel.mobile-open {
     display: block;
   }
+  /* The sticky bar owns Run on narrow screens. */
+  .run-area .run-button {
+    display: none;
+  }
+  .run-area {
+    margin-top: var(--space-4);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .app-shell {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-run-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 18px
+      calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .mobile-run-status {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .mobile-run-status[data-attention] {
+    color: var(--amber);
+  }
+  .mobile-run-button {
+    flex: 0 0 auto;
+    min-width: 148px;
+  }
   .controls-heading {
     margin-bottom: var(--space-2);
   }
@@ -1307,28 +1434,29 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .results-canvas {
     padding: 14px 18px var(--space-8);
   }
-  .result-toolbar {
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: var(--space-5);
+  .result-header {
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
   }
   .metric-select {
-    flex: 1 1 190px;
+    flex: 1 1 100%;
   }
   .metric-select .select-trigger {
     font-size: var(--text-base);
   }
+  .result-context {
+    font-size: var(--text-xs);
+  }
+  .result-context > span + span::before {
+    margin: 0 var(--space-2);
+  }
   .hero-panel {
     padding: 18px var(--space-3);
-  }
-  .metric-context {
-    gap: var(--space-1);
-    font-size: var(--text-xs);
   }
   .result-summary {
     display: grid;
     gap: var(--space-4);
-    margin: var(--space-5) 0;
+    margin: 0 0 var(--space-5);
   }
   .focal-value {
     font-size: var(--text-4xl);
@@ -1346,6 +1474,13 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .year-control {
     gap: var(--space-3);
     font-size: var(--text-xs);
+  }
+  .regional-row {
+    grid-template-columns: 104px minmax(0, 1fr) 64px;
+    column-gap: var(--space-3);
+  }
+  .regional-row small {
+    font-size: var(--text-2xs);
   }
   .result-details summary {
     min-height: 60px;
@@ -1366,8 +1501,15 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
     gap: var(--space-6);
   }
   .loading-panel.compact {
-    min-height: 44px;
+    min-height: 36px;
     padding: 0;
+  }
+  /* The sticky Run bar already carries the status text on narrow screens. */
+  .canvas-top .loading-panel.compact .loading-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .loading-actions {
     width: 100%;
@@ -1690,7 +1832,7 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .input-range-heading strong {
     font-size: var(--text-xs);
   }
-  .canvas-view-switch {
+  .canvas-top {
     margin-bottom: var(--space-6);
   }
 }

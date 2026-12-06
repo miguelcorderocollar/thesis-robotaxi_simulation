@@ -1,15 +1,9 @@
 export function ResultSummary({
-  unit,
-  coverage,
-  stale,
   mean,
   low,
   high,
   period,
 }: {
-  unit: string;
-  coverage: string;
-  stale: boolean;
   mean: string;
   low: string;
   high: string;
@@ -17,13 +11,6 @@ export function ResultSummary({
 }) {
   return (
     <>
-      <div className="metric-context">
-        <span>{unit}</span>
-        <span>
-          {coverage}
-          {stale && <span className="stale-note"> · Previous run</span>}
-        </span>
-      </div>
       <div className="result-summary">
         <div>
           <strong className="focal-value">{mean}</strong>
