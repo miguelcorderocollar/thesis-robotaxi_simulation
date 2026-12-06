@@ -9,6 +9,14 @@ npm install
 npm run dev
 ```
 
+## Sensitivity analysis
+
+```bash
+npm run sensitivity
+```
+
+Recomputes `data/sensitivity.json`: which assumptions each headline result depends on most, from a fixed-seed 20,000-draw run of the thesis reference. Requires Node.js 24 or later. Method and results: [docs/sensitivity-method.md](../docs/sensitivity-method.md).
+
 ## Verification
 
 ```bash

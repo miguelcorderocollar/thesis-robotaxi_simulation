@@ -14,7 +14,12 @@ web/
   lib/simulation.ts           Monte Carlo engine
   lib/simulation.worker.ts    Worker boundary for simulation runs
   lib/simulation.test.ts      Regression and behavior tests
+  lib/sensitivity.ts          Rank-based sensitivity analysis over engine draws
+  scripts/compute-sensitivity.ts  Writes data/sensitivity.json (npm run sensitivity)
+  data/sensitivity.json       Precomputed sensitivity results for static pages
 ```
+
+The sensitivity analysis is computed offline from the "Thesis reference" configuration; see [sensitivity-method.md](sensitivity-method.md).
 
 ## Runtime flow
 
