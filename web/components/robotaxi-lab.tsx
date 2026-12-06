@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { InputDashboard } from "./input-dashboard";
-import { WorkspaceSelect } from "./workspace-select";
 import { AdvancedEditor } from "./model/advanced-editor";
 import { AppTopbar } from "./model/app-topbar";
 import { AssumptionsPanel } from "./model/assumptions-panel";
 import { InfoDialog } from "./model/info-dialog";
 import { LoadingPanel } from "./model/loading-panel";
 import { MobileRunBar } from "./model/mobile-run-bar";
-import { metricItems, yearIndex, type MetricKey } from "./model/metrics";
+import { yearIndex, type MetricKey } from "./model/metrics";
+import { ResultHeader } from "./model/result-header";
 import { ResultsDashboard } from "./model/results-dashboard";
 import { cloneConfig } from "../lib/clone-config";
 import {
@@ -224,19 +224,14 @@ export function RobotaxiLab() {
             />
           ) : (
             <>
-              <div className="result-toolbar">
-                <div className="metric-select">
-                  <WorkspaceSelect
-                    label="Measure"
-                    value={activeMetric}
-                    options={metricItems.map((item) => ({
-                      value: item.key,
-                      label: item.label,
-                      group: item.category,
-                    }))}
-                    onChange={(value) => setActiveMetric(value as MetricKey)}
-                  />
-                </div>
+              <ResultHeader
+                activeMetric={activeMetric}
+                onMetric={setActiveMetric}
+                result={result}
+                runConfig={lastRunConfig}
+                selectedYear={selectedYear}
+                stale={draftChanged}
+              >
                 {running && result && (
                   <LoadingPanel
                     status={status}
@@ -245,7 +240,7 @@ export function RobotaxiLab() {
                     compact
                   />
                 )}
-              </div>
+              </ResultHeader>
               {running && !result && (
                 <LoadingPanel
                   status={status}
@@ -268,7 +263,6 @@ export function RobotaxiLab() {
                     onPin={(index) => setTargetYear(result.years[index])}
                     onYear={setTargetYear}
                     runConfig={lastRunConfig!}
-                    stale={draftChanged}
                     onAdvanced={openAdvanced}
                   />
                   <footer className="app-footer">

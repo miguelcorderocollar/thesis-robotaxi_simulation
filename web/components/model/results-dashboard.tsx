@@ -1,6 +1,5 @@
 "use client";
 
-import { REGIONS } from "../../lib/data";
 import { formatOneDecimal } from "../../lib/format";
 import type { SimulationConfig, SimulationResult } from "../../lib/types";
 import { AnimatedDisclosure } from "../workspace-ui";
@@ -20,7 +19,6 @@ export function ResultsDashboard({
   onPin,
   onYear,
   runConfig,
-  stale,
   onAdvanced,
 }: {
   result: SimulationResult;
@@ -30,7 +28,6 @@ export function ResultsDashboard({
   onPin: (index: number) => void;
   onYear: (year: number) => void;
   runConfig: SimulationConfig;
-  stale: boolean;
   onAdvanced: () => void;
 }) {
   const active = getMetric(result, activeMetric);
@@ -44,25 +41,12 @@ export function ResultsDashboard({
     "years",
     "gdp",
   ].includes(activeMetric);
-  const coverage = ["cars", "pollution", "vmt"].includes(activeMetric)
-    ? "United States"
-    : activeMetric === "co2"
-      ? "USA · Europe · China"
-      : activeMetric === "gdp"
-        ? REGIONS.filter(
-            (region) =>
-              runConfig.impact.productivityPerHour[region] !== undefined,
-          ).join(" · ")
-        : "All regions";
   return (
     <>
       {series ? (
         <>
           <section className="hero-panel" aria-label={active.title}>
             <ResultSummary
-              unit={active.unit}
-              coverage={coverage}
-              stale={stale}
               mean={active.formatter(series.average[selectedIndex])}
               low={active.formatter(series.p25[selectedIndex])}
               high={active.formatter(series.p75[selectedIndex])}
