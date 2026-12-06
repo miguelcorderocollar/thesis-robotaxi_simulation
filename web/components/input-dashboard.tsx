@@ -3,6 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
+  formatAxisTick,
+  formatDays,
+  formatFarePerMile,
+  formatHours,
+  formatMph,
+  formatPercent,
+  formatYears,
+} from "../lib/format";
+import { niceTicks } from "../lib/ticks";
+import {
   REGIONS,
   type DistributionRange,
   type GeneralInputKey,
@@ -12,27 +22,19 @@ import {
 const operating: {
   key: GeneralInputKey;
   label: string;
-  unit: string;
-  scale?: number;
+  format: (value: number) => string;
 }[] = [
-  {
-    key: "Network Participation",
-    label: "Participation",
-    unit: "%",
-    scale: 100,
-  },
-  { key: "Hours/day", label: "Hours per day", unit: "h" },
-  { key: "% ocupacy", label: "Occupancy", unit: "%", scale: 100 },
-  { key: "Days/week", label: "Days per week", unit: "days" },
-  { key: "Price/Mile", label: "Non-Asia fare", unit: "$/mi" },
-  { key: "Price/Mile Asia", label: "Asia fare", unit: "$/mi" },
-  { key: "Costs/Mile", label: "Operating cost", unit: "$/mi" },
-  { key: "Platform fee", label: "Platform fee", unit: "%", scale: 100 },
-  { key: "Miles/hour", label: "Average speed", unit: "mph" },
-  { key: "Car Lifespan", label: "Vehicle lifespan", unit: "years" },
+  { key: "Network Participation", label: "Participation", format: formatPercent },
+  { key: "Hours/day", label: "Hours per day", format: formatHours },
+  { key: "% ocupacy", label: "Occupancy", format: formatPercent },
+  { key: "Days/week", label: "Days per week", format: formatDays },
+  { key: "Price/Mile", label: "Non-Asia fare", format: formatFarePerMile },
+  { key: "Price/Mile Asia", label: "Asia fare", format: formatFarePerMile },
+  { key: "Costs/Mile", label: "Operating cost", format: formatFarePerMile },
+  { key: "Platform fee", label: "Platform fee", format: formatPercent },
+  { key: "Miles/hour", label: "Average speed", format: formatMph },
+  { key: "Car Lifespan", label: "Vehicle lifespan", format: formatYears },
 ];
-const number = (value: number) =>
-  value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const dateValue = (value: string) => {
   if (!value.includes("/")) return Date.parse(value);
   const [day, month, year] = value.split("/").map(Number);
@@ -187,8 +189,14 @@ export function InputDashboard({
   const growth = years.map(
     (year) => config.growthByYear[String(year)] ?? config.growth,
   );
-  const low = Math.min(0, ...growth.map((r) => r.min));
-  const high = Math.max(0.01, ...growth.map((r) => r.max));
+  const growthScale = niceTicks(
+    Math.min(0, ...growth.map((r) => r.min)),
+    Math.max(0.01, ...growth.map((r) => r.max)),
+    chartWidth < 500 ? 3 : 4,
+  );
+  const low = growthScale.min;
+  const high = growthScale.max;
+  const growthDigits = growthScale.step * 100 >= 1 ? 0 : 1;
   const gx = (i: number) =>
     48 +
     (years.length === 1 ? 0.5 : i / (years.length - 1)) * (chartWidth - 80);
@@ -223,7 +231,7 @@ export function InputDashboard({
           </p>
         </div>
         <button type="button" className="text-button" onClick={onAdvanced}>
-          Edit ranges <span aria-hidden="true">↗</span>
+          Edit ranges
         </button>
       </header>
       <div className="input-run-summary">
@@ -243,12 +251,12 @@ export function InputDashboard({
           relative likelihood; each row has its own scale.
         </p>
         <div className="input-operating-grid">
-          {operating.map(({ key, label, unit, scale = 1 }) => (
+          {operating.map(({ key, label, format }) => (
             <RangeStrip
               key={key}
               label={label}
               range={config.generalInputs[key]}
-              format={(v) => `${number(v * scale)} ${unit}`}
+              format={format}
             />
           ))}
         </div>
@@ -265,7 +273,7 @@ export function InputDashboard({
           role="img"
           aria-label={`Annual production growth assumptions, 2022 to ${config.yearsToSimulate}. Each column shows minimum, lower, upper and maximum. Exact values are available in Advanced assumptions.`}
         >
-          {[low, (low + high) / 2, high].map((v) => (
+          {growthScale.ticks.map((v) => (
             <g key={v}>
               <line
                 x1="48"
@@ -275,13 +283,13 @@ export function InputDashboard({
                 stroke="var(--line)"
               />
               <text x="38" y={gy(v) + 4} textAnchor="end">
-                {number(v * 100)}%
+                {formatPercent(v, growthDigits)}
               </text>
             </g>
           ))}
           {growth.map((r, i) => (
             <g key={years[i]}>
-              <title>{`${years[i]}: minimum ${number(r.min * 100)}%, lower ${number(r.bear * 100)}%, upper ${number(r.bull * 100)}%, maximum ${number(r.max * 100)}%`}</title>
+              <title>{`${years[i]}: minimum ${formatPercent(r.min)}, lower ${formatPercent(r.bear)}, upper ${formatPercent(r.bull)}, maximum ${formatPercent(r.max)}`}</title>
               <line
                 x1={gx(i)}
                 x2={gx(i)}
@@ -319,7 +327,7 @@ export function InputDashboard({
           <div className="input-panel-heading">
             <h3>Regional production</h3>
             <span>
-              {number(regionalAxis[0] * 100)}–{number(regionalAxis[1] * 100)}% ·
+              {formatPercent(regionalAxis[0], 0)}–{formatPercent(regionalAxis[1], 0)} ·
               shared axis
             </span>
           </div>
@@ -328,16 +336,16 @@ export function InputDashboard({
               key={region}
               label={region}
               range={config.regionalDistribution[region]}
-              format={(v) => `${number(v * 100)}%`}
+              format={formatPercent}
               domain={regionalAxis}
             />
           ))}
           <div
             className="input-shared-axis"
-            aria-label={`Shared regional axis, ${number(regionalAxis[0] * 100)} to ${number(regionalAxis[1] * 100)} percent`}
+            aria-label={`Shared regional axis, ${formatPercent(regionalAxis[0])} to ${formatPercent(regionalAxis[1])}`}
           >
-            <span>{number(regionalAxis[0] * 100)}%</span>
-            <span>{number(regionalAxis[1] * 100)}%</span>
+            <span>{formatAxisTick(formatPercent(regionalAxis[0]))}</span>
+            <span>{formatAxisTick(formatPercent(regionalAxis[1]))}</span>
           </div>
           <p className="control-note">
             The model draws regional weights from these curves, then normalizes

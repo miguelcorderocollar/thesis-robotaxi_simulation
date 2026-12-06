@@ -12,9 +12,9 @@ export function formatDollars(value: number): string {
   return `$${formatCompact(value)}`;
 }
 
-/** A fraction (0.25) as a percentage with one decimal ("25.0%"). */
-export function formatPercent(value: number): string {
-  return `${(value * 100).toFixed(1)}%`;
+/** A fraction (0.25) as a percentage, no space, one decimal by default ("25.0%"). */
+export function formatPercent(value: number, digits = 1): string {
+  return `${(value * 100).toFixed(digits)}%`;
 }
 
 /** A fraction as a percentage with two decimals, for small shares. */
@@ -22,12 +22,37 @@ export function formatPercentPrecise(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
+/** Hours, one decimal: "10.5 h". */
 export function formatHours(value: number): string {
   return `${value.toFixed(1)} h`;
 }
 
+/** Days, one decimal: "6.1 days". */
+export function formatDays(value: number): string {
+  return `${value.toFixed(1)} days`;
+}
+
+/** Years, one decimal: "10.3 years". */
+export function formatYears(value: number): string {
+  return `${value.toFixed(1)} years`;
+}
+
+/** Speed, one decimal: "35.0 mph". */
+export function formatMph(value: number): string {
+  return `${value.toFixed(1)} mph`;
+}
+
+/** Currency per mile, two decimals, no spaces: "$0.80/mi". */
 export function formatFarePerMile(value: number): string {
-  return `$${value.toFixed(2)} / mi`;
+  return `$${value.toFixed(2)}/mi`;
+}
+
+/**
+ * Tidy an axis tick label: "1.0T" becomes "1T" and "$0.0" becomes "$0",
+ * while "2.5T" and "25.5%" are kept.
+ */
+export function formatAxisTick(label: string): string {
+  return label.replace(/\.0+(?=\D*$)/, "");
 }
 
 /** One-decimal plain number, e.g. a displacement coefficient. */

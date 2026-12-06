@@ -18,6 +18,7 @@ import {
   type ScenarioPreset,
 } from "../lib/configuration";
 import { DEFAULT_CONFIG } from "../lib/data";
+import { warmLoadingCar } from "./loading-car";
 import { formatSeconds } from "../lib/format";
 import { validateConfig } from "../lib/simulation";
 import type {
@@ -67,6 +68,9 @@ export function RobotaxiLab() {
   const unapplied =
     advancedBaseline.current === configSignature &&
     configJson !== JSON.stringify(config, null, 2);
+  useEffect(() => {
+    warmLoadingCar();
+  }, []);
   useEffect(
     () => () => {
       workerRef.current?.terminate();
@@ -295,8 +299,7 @@ export function RobotaxiLab() {
                     onClick={run}
                     disabled={errors.length > 0}
                   >
-                    Run {preset === "base" ? "thesis reference" : "simulation"}{" "}
-                    <span aria-hidden="true">↗</span>
+                    Run {preset === "base" ? "thesis reference" : "simulation"}
                   </button>
                 </section>
               ) : null}

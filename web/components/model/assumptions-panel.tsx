@@ -147,7 +147,7 @@ export function AssumptionsPanel({
           className="secondary-button advanced-trigger"
           onClick={onAdvanced}
         >
-          Advanced assumptions <span aria-hidden="true">↗</span>
+          Advanced assumptions
         </button>
         {unapplied && (
           <button
@@ -165,7 +165,6 @@ export function AssumptionsPanel({
             disabled={running || errors.length > 0}
           >
             {running ? "Running…" : "Run simulation"}
-            <span aria-hidden="true">↗</span>
           </button>
           <p className="run-shape">
             2022–{config.yearsToSimulate} ·{" "}

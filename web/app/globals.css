@@ -295,7 +295,7 @@ input[type="range"] {
 .advanced-trigger,
 .run-button {
   width: 100%;
-  justify-content: space-between;
+  justify-content: center;
 }
 .unapplied-note {
   color: var(--amber);

@@ -193,7 +193,7 @@ export function ResultsDashboard({
         <section className="unavailable">
           <h2>US VMT is disabled</h2>
           <button className="secondary-button" onClick={onAdvanced}>
-            Enable in Advanced assumptions <span aria-hidden="true">↗</span>
+            Enable in Advanced assumptions
           </button>
         </section>
       )}

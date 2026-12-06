@@ -31,7 +31,7 @@ export function ConfigurationExport({
           download="robotaxi-assumptions.json"
           aria-disabled={!url}
         >
-          Download JSON <span aria-hidden="true">↗</span>
+          Download JSON
         </a>
         <button
           type="button"
