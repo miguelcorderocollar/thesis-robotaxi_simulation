@@ -69,7 +69,7 @@ Regarding the economic repercussions of the Robotaxi network, the price will pay
 
 **Cost per mile**
 
-In order to know what is the expected profit that the car owners may have once the service is deployed, it is necessary to try to estimate what will their costs be, which would include the depreciation of the car, electricity, and maintenance. These costs are much lower than the equivalent for an internal combustion engine car, but they are relevant and must be taken into account. According to Tesla (2019b) the average cost to run a Robotaxi should under $0.18 dollars including the necessary overhead.
+In order to know what is the expected profit that the car owners may have once the service is deployed, it is necessary to try to estimate what will their costs be, which would include the depreciation of the car, electricity, and maintenance. These costs are much lower than the equivalent for an internal combustion engine car, but they are relevant and must be taken into account. According to Tesla (2019b) the average cost to run a Robotaxi should under \$0.18 dollars including the necessary overhead.
 
 **Platform fee**
 
@@ -190,7 +190,7 @@ $$\text{Revenue}[area][year][i] = \text{Price per Mile}[i] \ast \text{Platform F
 
 **Car’s owner revenue**
 
-A very similar output is the car’s owner revenue. According to Tesla this figure should be around 30.000$ per year and it is also a simple calculation:
+A very similar output is the car’s owner revenue. According to Tesla this figure should be around 30.000\$ per year and it is also a simple calculation:
 
 $$\text{Car's owner Revenue}[i] = \text{Miles per Car}[i] \ast (\text{Price per Mile}[i] \ast (1 - \text{Platform Fee}[i]) - \text{Cost per Mile}[i])$$
 
@@ -214,7 +214,7 @@ $$\text{Percentage CO}_2\text{ saved over total}[area][year][i] = \frac{\text{CO
 
 **Economic savings derived from health-related issues**
 
-As it has been previously exposed in the implications the pollution in cities have not also a health impact in people’s lives but also an economic one because of the medical help required. According to Holmes-Gen & Barret (2016), each gallon of gas has an extra cost of $1.3. Considering this data, it is possible to calculate the savings on just this metric by adding the average miles per gallon consumption into the equation, which is 25.4 (United States Environmental Protection Agency, 2021).
+As it has been previously exposed in the implications the pollution in cities have not also a health impact in people’s lives but also an economic one because of the medical help required. According to Holmes-Gen & Barret (2016), each gallon of gas has an extra cost of \$1.3. Considering this data, it is possible to calculate the savings on just this metric by adding the average miles per gallon consumption into the equation, which is 25.4 (United States Environmental Protection Agency, 2021).
 
 $$\text{Savings Polution USA}[year][i] = \text{Robotaxi Miles}[\text{'USA'}][year][i] \ast \frac{1.3}{25.4} \ast (\text{CO}_2\text{ICE per Mile} - \text{CO}_2\text{ EV per Mile}) / \text{CO}_2\text{ICE per Mile}$$
 
@@ -376,7 +376,7 @@ Another important fact about this output is that most of the revenue will become
 
 ### 5.4.7 Car’s owner revenue
 
-According to Tesla the total gross profit per car per year would be around $30.000 (Tesla, 2019b), most probably Tesla was given this metric not as an average for people in the network but for people with a certain time per day in the network and in densely populated areas. Therefore, the conservative result is reasonable.
+According to Tesla the total gross profit per car per year would be around \$30.000 (Tesla, 2019b), most probably Tesla was given this metric not as an average for people in the network but for people with a certain time per day in the network and in densely populated areas. Therefore, the conservative result is reasonable.
 
 ![Figure 20: Projected distribution of average car's owners (not Asia) yearly revenue in the Robotaxi Network](figures/fig-5-20.png)
 
@@ -384,7 +384,7 @@ The Robotaxi service will have a lower price in China because of the lower salar
 
 ![Figure 21: Projected distribution of average car's owners in Asia yearly revenue in the Robotaxi Network](figures/fig-5-21.png)
 
-Another positive data point for the car owners is that the price of the cars that the network will operate will be lower than the current ones because Tesla will release in the near future an even cheaper car than the Model 3. This has been already confirmed by Elon Musk and the cost would be around $25.000 and being conservative the release date would be 2024 (Lambert, 2021).
+Another positive data point for the car owners is that the price of the cars that the network will operate will be lower than the current ones because Tesla will release in the near future an even cheaper car than the Model 3. This has been already confirmed by Elon Musk and the cost would be around \$25.000 and being conservative the release date would be 2024 (Lambert, 2021).
 
 ### 5.4.8 CO2 saved
 
@@ -398,7 +398,7 @@ This data can now easily be compared with the current CO2 emissions (Ritchie & R
 
 ### 5.4.9 Economic savings derived from health-related issues derived from pollution
 
-It has been previously discussed in this master thesis that the pollution has health related costs in society, to be more specific, for every gallon of gasoline used in the U.S. there is an associated $1.15 in health damage costs, like heart attacks, lung cancer and societal damage related to climate change (Holmes-Gen & Barret, 2016). Combining this data point average miles per gallon in the US (United States Environmental Protection Agency, 2021) and the Robotaxi miles and the supposition that it is substituting internal combustion engine trips, the potential savings are obtained.
+It has been previously discussed in this master thesis that the pollution has health related costs in society, to be more specific, for every gallon of gasoline used in the U.S. there is an associated \$1.15 in health damage costs, like heart attacks, lung cancer and societal damage related to climate change (Holmes-Gen & Barret, 2016). Combining this data point average miles per gallon in the US (United States Environmental Protection Agency, 2021) and the Robotaxi miles and the supposition that it is substituting internal combustion engine trips, the potential savings are obtained.
 
 ![Figure 24: Projected economic savings in health-related pollution by the Robotaxi Network in the US](figures/fig-5-24.png)
 

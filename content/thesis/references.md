@@ -111,7 +111,7 @@ KPMG. (2018). Autonomous Vehicles Readiness Index. https://assets.kpmg/content/d
 
 Krueger, R., Rashidi, T. H., & Rose, J. M. (2016). Preferences for shared autonomous vehicles. Transportation Research Part C: Emerging Technologies, 69, 343–355. https://doi.org/10.1016/j.trc.2016.06.015
 
-Lambert, F. (2021). Tesla aims to release $25,000 electric car in 2023, likely will not have a steering wheel. Electrek. https://electrek.co/2021/09/02/tesla-aims-to-release-25000-electric-car-in-2023-likely-will-not-have-a-steering-wheel/
+Lambert, F. (2021). Tesla aims to release \$25,000 electric car in 2023, likely will not have a steering wheel. Electrek. https://electrek.co/2021/09/02/tesla-aims-to-release-25000-electric-car-in-2023-likely-will-not-have-a-steering-wheel/
 
 Levin, M. W., & Boyles, S. D. (2015). Effects of autonomous vehicle ownership on trip, mode, and route choice. Transportation Research Record, 2493, 29–38. https://doi.org/10.3141/2493-04
 
@@ -181,7 +181,7 @@ Sherman, D. (2015). 2015 Tesla Model S 70D. Car and Driver. http://www.caranddri
 
 Shirouzu, N., & Lienert, P. (2020). Tesla’s secret batteries aim to rework the math for electric cars and the grid. Reuters. https://www.reuters.com/article/us-autos-tesla-batteries-exclusive/exclusive-teslas-secret-batteries-aim-to-rework-the-math-for-electric-cars-and-the-grid-idUSKBN22Q1WC
 
-Squatriglia, C. (2010). Tesla IPO Raises $226.1M, Stock Surges 41 Percent. Wired. https://www.wired.com/2010/06/tesla-ipo-raises-226-1-million/
+Squatriglia, C. (2010). Tesla IPO Raises \$226.1M, Stock Surges 41 Percent. Wired. https://www.wired.com/2010/06/tesla-ipo-raises-226-1-million/
 
 Stack Overflow. (2020). 2020 Developer Survey. https://insights.stackoverflow.com/survey/2020/
 
@@ -195,7 +195,7 @@ Tesla. (2011). Revealing Model S Beta. https://www.tesla.com/blog/revealing-mode
 
 Tesla. (2016). Tesla Makes Offer to Acquire SolarCity. https://www.tesla.com/blog/tesla-makes-offer-to-acquire-solarcity
 
-Tesla. (2019a). $35,000 Tesla Model 3 Available Now. https://www.tesla.com/blog/35000-tesla-model-3-available-now
+Tesla. (2019a). \$35,000 Tesla Model 3 Available Now. https://www.tesla.com/blog/35000-tesla-model-3-available-now
 
 Tesla. (2019b). Autonomy Day. https://www.youtube.com/watch?v=Ucp0TTmvqOE
 
