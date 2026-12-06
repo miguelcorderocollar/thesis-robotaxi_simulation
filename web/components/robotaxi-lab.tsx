@@ -8,6 +8,7 @@ import { AppTopbar } from "./model/app-topbar";
 import { AssumptionsPanel } from "./model/assumptions-panel";
 import { InfoDialog } from "./model/info-dialog";
 import { LoadingPanel } from "./model/loading-panel";
+import { MobileRunBar } from "./model/mobile-run-bar";
 import { metricItems, yearIndex, type MetricKey } from "./model/metrics";
 import { ResultsDashboard } from "./model/results-dashboard";
 import { cloneConfig } from "../lib/clone-config";
@@ -304,6 +305,15 @@ export function RobotaxiLab() {
           )}
         </main>
       </div>
+      <MobileRunBar
+        running={running}
+        errors={errors}
+        status={status}
+        draftChanged={draftChanged}
+        hasResult={Boolean(result)}
+        runShape={`2022–${config.yearsToSimulate} · ${config.numSimulations.toLocaleString()} draws`}
+        onRun={run}
+      />
       {advancedOpen && (
         <AdvancedEditor
           configJson={configJson}
