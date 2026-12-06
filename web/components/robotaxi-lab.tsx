@@ -39,7 +39,11 @@ export function RobotaxiLab() {
   const [targetYear, setTargetYear] = useState(2030);
   const [status, setStatus] = useState("");
   const [running, setRunning] = useState(false);
-  const [canvasView, setCanvasView] = useState<"inputs" | "results">("inputs");
+  const [canvasView, setCanvasView] = useState<"inputs" | "results">(
+    "results",
+  );
+  // True until the first-load reference run has been started.
+  const [booting, setBooting] = useState(true);
   const [activeMetric, setActiveMetric] = useState<MetricKey>("miles");
   const [mobileInputs, setMobileInputs] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -52,6 +56,7 @@ export function RobotaxiLab() {
   const [activeDraws, setActiveDraws] = useState(DEFAULT_CONFIG.numSimulations);
   const advancedBaseline = useRef(JSON.stringify(DEFAULT_CONFIG));
   const workerRef = useRef<Worker | null>(null);
+  const autoRunRef = useRef(false);
   const errors = useMemo(() => validateConfig(config), [config]);
   const selectedYear = result?.years.includes(targetYear)
     ? targetYear
@@ -75,13 +80,29 @@ export function RobotaxiLab() {
     },
     [],
   );
-  const run = () => {
+  // A failed first-load run falls back to the Inputs view.
+  const failRun = (message: string) => {
+    setRunning(false);
+    setStatus(message);
+    if (autoRunRef.current) {
+      autoRunRef.current = false;
+      setCanvasView("inputs");
+    }
+  };
+  const startRun = (auto: boolean) => {
     if (errors.length || running) return;
+    autoRunRef.current = auto;
     const snapshot = cloneConfig(config);
     workerRef.current?.terminate();
-    const worker = new Worker(
-      new URL("../lib/simulation.worker.ts", import.meta.url),
-    );
+    let worker: Worker;
+    try {
+      worker = new Worker(
+        new URL("../lib/simulation.worker.ts", import.meta.url),
+      );
+    } catch {
+      failRun("Run failed. Try again.");
+      return;
+    }
     workerRef.current = worker;
     setMobileInputs(false);
     setRunning(true);
@@ -96,6 +117,7 @@ export function RobotaxiLab() {
         setResult(message.result);
         setLastRunConfig(snapshot);
         setRunNumber((value) => value + 1);
+        autoRunRef.current = false;
         setRunning(false);
         setStatus(
           `Completed in ${formatSeconds(message.result.runtimeMs)}`,
@@ -103,22 +125,28 @@ export function RobotaxiLab() {
         workerRef.current = null;
         worker.terminate();
       } else {
-        setRunning(false);
-        setStatus(message.message);
+        failRun(message.message);
         workerRef.current = null;
         worker.terminate();
       }
     };
     worker.onerror = () => {
       if (workerRef.current !== worker) return;
-      setRunning(false);
-      setStatus("Run failed. Try again.");
+      failRun("Run failed. Try again.");
       workerRef.current = null;
       worker.terminate();
     };
     worker.postMessage({ config: snapshot });
   };
+  const run = () => startRun(false);
+  useEffect(() => {
+    // Open on Results: run the thesis reference configuration once on load.
+    startRun(true);
+    setBooting(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const cancel = () => {
+    autoRunRef.current = false;
     workerRef.current?.terminate();
     workerRef.current = null;
     setRunning(false);
@@ -278,7 +306,7 @@ export function RobotaxiLab() {
                     </span>
                   </footer>
                 </div>
-              ) : !running ? (
+              ) : !running && !booting ? (
                 <section className="empty-state" aria-label="No simulation yet">
                   <div className="empty-chart" aria-hidden="true">
                     <i />
