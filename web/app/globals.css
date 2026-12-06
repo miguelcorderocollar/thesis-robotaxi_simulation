@@ -770,24 +770,56 @@ thead {
 .loading-car[data-offscreen] .loading-car-scan span {
   animation-play-state: paused;
 }
-/* Reruns share the toolbar and leave the completed result in place. */
+/* Fast runs and reruns show a compact inline status and keep the result. */
+.canvas-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+.canvas-top .canvas-view-switch {
+  margin-bottom: 0;
+  flex: none;
+}
 .loading-panel.compact {
   flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-4);
   border: 0;
   padding: 0;
-  margin: 0;
+  margin: 0 0 var(--space-5);
   min-height: 44px;
   background: transparent;
 }
+.canvas-top .loading-panel.compact {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
 .loading-panel.compact .loading-copy {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+  min-width: 0;
+  text-align: left;
   overflow: hidden;
-  clip-path: inset(50%);
+}
+.loading-panel.compact .loading-copy p {
+  margin: 0;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loading-panel.compact .run-meta {
+  display: none;
 }
 .loading-panel.compact .loading-actions {
   width: auto;
+  flex: none;
+}
+.loading-panel.compact .secondary-button {
+  min-height: 36px;
+  padding: 4px var(--space-3);
+  font-size: var(--text-sm);
 }
 .owner-histograms {
   display: grid;
@@ -1469,8 +1501,15 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
     gap: var(--space-6);
   }
   .loading-panel.compact {
-    min-height: 44px;
+    min-height: 36px;
     padding: 0;
+  }
+  /* The sticky Run bar already carries the status text on narrow screens. */
+  .canvas-top .loading-panel.compact .loading-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .loading-actions {
     width: 100%;
@@ -1793,7 +1832,7 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .input-range-heading strong {
     font-size: var(--text-xs);
   }
-  .canvas-view-switch {
+  .canvas-top {
     margin-bottom: var(--space-6);
   }
 }

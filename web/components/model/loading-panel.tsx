@@ -3,19 +3,36 @@
 import { useEffect, useState } from "react";
 import { LoadingCar } from "../loading-car";
 
+/** Runs shorter than this never show the loading car. */
+export const LOADING_VISUAL_DELAY_MS = 300;
+
 export function LoadingPanel({
   status,
   draws,
   onCancel,
   compact,
+  delayVisual = false,
 }: {
   status: string;
   draws: number;
   onCancel: () => void;
+  /** Always show the compact inline status (reruns beside a kept result). */
   compact: boolean;
+  /** Start compact and switch to the full car panel if the run is slow. */
+  delayVisual?: boolean;
 }) {
   const [elapsed, setElapsed] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const inline = compact || (delayVisual && !slow);
+  useEffect(() => {
+    if (!delayVisual) return;
+    const timer = window.setTimeout(
+      () => setSlow(true),
+      LOADING_VISUAL_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [delayVisual]);
   useEffect(() => {
     const started = performance.now();
     const timer = window.setInterval(
@@ -26,10 +43,10 @@ export function LoadingPanel({
   }, []);
   return (
     <section
-      className={`loading-panel ${compact ? "compact" : ""}`}
+      className={`loading-panel ${inline ? "compact" : ""}`}
       aria-label="Simulation progress"
     >
-      {!compact && (
+      {!inline && (
         <div className="loading-visual">
           <LoadingCar paused={paused} />
         </div>
@@ -41,7 +58,7 @@ export function LoadingPanel({
         </span>
       </div>
       <div className="loading-actions">
-        {!compact && (
+        {!inline && (
           <button
             className="text-button"
             aria-pressed={paused}

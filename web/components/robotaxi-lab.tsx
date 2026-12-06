@@ -195,25 +195,35 @@ export function RobotaxiLab() {
           aria-label="Model workspace"
         >
           <h1 className="sr-only">Simulation workspace</h1>
-          <div
-            className="canvas-view-switch"
-            role="group"
-            aria-label="Workspace view"
-          >
-            <button
-              type="button"
-              aria-pressed={canvasView === "inputs"}
-              onClick={() => setCanvasView("inputs")}
+          <div className="canvas-top">
+            <div
+              className="canvas-view-switch"
+              role="group"
+              aria-label="Workspace view"
             >
-              Inputs
-            </button>
-            <button
-              type="button"
-              aria-pressed={canvasView === "results"}
-              onClick={() => setCanvasView("results")}
-            >
-              Results
-            </button>
+              <button
+                type="button"
+                aria-pressed={canvasView === "inputs"}
+                onClick={() => setCanvasView("inputs")}
+              >
+                Inputs
+              </button>
+              <button
+                type="button"
+                aria-pressed={canvasView === "results"}
+                onClick={() => setCanvasView("results")}
+              >
+                Results
+              </button>
+            </div>
+            {running && result && canvasView === "results" && (
+              <LoadingPanel
+                status={status}
+                draws={activeDraws}
+                onCancel={cancel}
+                compact
+              />
+            )}
           </div>
           {canvasView === "inputs" ? (
             <InputDashboard
@@ -231,22 +241,14 @@ export function RobotaxiLab() {
                 runConfig={lastRunConfig}
                 selectedYear={selectedYear}
                 stale={draftChanged}
-              >
-                {running && result && (
-                  <LoadingPanel
-                    status={status}
-                    draws={activeDraws}
-                    onCancel={cancel}
-                    compact
-                  />
-                )}
-              </ResultHeader>
+              />
               {running && !result && (
                 <LoadingPanel
                   status={status}
                   draws={activeDraws}
                   onCancel={cancel}
                   compact={false}
+                  delayVisual
                 />
               )}
               {result ? (

@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { REGIONS } from "../../lib/data";
 import type { SimulationConfig, SimulationResult } from "../../lib/types";
 import { WorkspaceSelect } from "../workspace-select";
@@ -27,7 +26,6 @@ export function ResultHeader({
   runConfig,
   selectedYear,
   stale,
-  children,
 }: {
   activeMetric: MetricKey;
   onMetric: (metric: MetricKey) => void;
@@ -35,7 +33,6 @@ export function ResultHeader({
   runConfig: SimulationConfig | null;
   selectedYear: number;
   stale: boolean;
-  children?: ReactNode;
 }) {
   const active = result ? getMetric(result, activeMetric) : null;
   return (
@@ -60,7 +57,6 @@ export function ResultHeader({
           {stale && <span className="stale-note">Previous run</span>}
         </p>
       )}
-      {children}
     </div>
   );
 }
