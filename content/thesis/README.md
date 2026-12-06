@@ -48,6 +48,8 @@ For each file, the words of the Markdown (markup removed) were compared with the
 - Adoption: the differences are in the equations (now LaTeX), the bold labels, and the tables (cell order in the PDF text is not row-by-row, so cells were matched as a set).
 - References and Appendix: the differences come from the PDF's text order (table cells and wrapped URLs), not from lost words. The Markdown follows the page layout.
 
+Paragraph breaks were checked against the PDF line geometry (`pdftotext -bbox-layout`: a short last line followed by a wider line gap), and match in chapters 1-6.
+
 Tables 7-9 and Appendix A were also checked against rendered page images. Tables 1-6 and 10-12 were read from the layout text.
 
 ## Figures
@@ -63,8 +65,9 @@ No wording was changed. The following were not edits to the text but changes of 
 - Table 7: the PDF header has a two-level heading ("Probability Distribution" over "Number / By year / By area"). The Markdown header spells this out as `Probability Distribution: Number`, `…: By year`, `…: By area`.
 - Table headers added where the PDF has none (Tables 2, 4, 5, 8-12 use empty header cells).
 - Run-in labels in Chapter 5 promoted to bold lines (e.g. **Car production**).
-- Equations and the one Python snippet on PDF p. 60 (Chapter 5, "Car production") written as LaTeX and a code block.
+- Equations and the one Python snippet on PDF p. 64 (Chapter 5, "Car production") written as LaTeX and a code block.
 - Figure captions moved into the image alt text (see Method, 5).
+- Currency dollar signs in running text are escaped (`\$`) so a math plugin does not read two amounts in one paragraph as inline math. They render as `$`.
 - Typos: none corrected (see below).
 
 ## Known issues
@@ -74,7 +77,7 @@ No wording was changed. The following were not edits to the text but changes of 
 - Figure cross-references in Chapter 4 are one number lower than the captions. "as depicted in Figure 7" (the fatality trend) is Figure 8 in the captions. "Figure 8" (the Tesla ecosystem) is Figure 9, and "Figure 9" (lifecycle emissions) is Figure 10.
 - The List of tables numbers Tables 8-13 as one higher than the body (body: Table 7 variables, 8 general inputs, 9 deployment dates, 10 production growth, 11 area distribution, 12 production history). The body numbering is used here.
 - Duplicate section numbers, kept as printed: `4.3.4` (Time savings and Employment; the list of contents shows the same), `5.4.5` (Robotaxi miles per year and Robotaxi miles as percentage of VMT), `5.4.10` (Cars displaced by Robotaxis and Potential time savings).
-- Equation and variable typos, kept as printed: `Producion` (Chapter 5, the discontinued-cars equation), `Cummulative` (Robotaxies in the network), `ocupacy` (%ocupacy), `Polution` (Savings Polution USA), `Robotaxies` (for Robotaxis).
+- Equation and variable typos, kept as printed: `Producion` (Chapter 5, the discontinued-cars equation), `Cummulative` (Robotaxies in the network), `ocupacy` (%ocupacy), `Polution` (Savings Polution USA), `Robotaxies` (for Robotaxis), and the missing `]` after `'USA'` in the Robotaxies in the network equation (PDF p. 68).
 - Text typos and grammar left as written, e.g. "The Robotaxi network is Tesla's approach for autonomous ride-hailing has been analysed" (Abstract), "that this master thesis want to achieve" (Chapter 1-2 objectives), "Robo-Taxi" (Chapter 3). The thesis reads as printed.
 - A space before a comma after citations in one place (Chapter 4, "Heinrichs (2016) ,") is kept as printed.
 
