@@ -100,24 +100,22 @@ export function ResultsDashboard({
             )}
           </section>
           {regional && (
-            <AnimatedDisclosure
-              className="result-details"
-              key={`regions-${activeMetric}`}
-              summary={
-                <>
-                  Regional breakdown <span>{selectedYear}</span>
-                </>
-              }
+            <section
+              className="regional-section"
+              aria-labelledby="regional-heading"
             >
-              <div className="disclosure-content">
-                <RegionalBars
-                  result={result}
-                  selectedIndex={selectedIndex}
-                  metric={activeMetric}
-                  runConfig={runConfig}
-                />
+              <div className="regional-heading">
+                <h2 id="regional-heading">Regional breakdown</h2>
+                <span>{selectedYear}</span>
               </div>
-            </AnimatedDisclosure>
+              <RegionalBars
+                key={`regions-${activeMetric}`}
+                result={result}
+                selectedIndex={selectedIndex}
+                metric={activeMetric}
+                runConfig={runConfig}
+              />
+            </section>
           )}
           {activeMetric === "revenue" && (
             <AnimatedDisclosure

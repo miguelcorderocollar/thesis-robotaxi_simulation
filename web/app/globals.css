@@ -537,34 +537,77 @@ html[data-input="keyboard"] .status-copy {
   background: #363030;
   color: #fff;
 }
-.regional-bars {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6) var(--space-8);
-  padding-top: var(--space-1);
+.regional-section {
+  padding: var(--space-5) 0 var(--space-6);
+  border-bottom: 1px solid var(--line);
 }
-.regional-row > div:first-child {
+.regional-heading {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.regional-heading h2 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+.regional-heading span {
+  color: var(--muted);
   font-size: var(--text-sm);
+}
+.regional-section .regional-display {
+  margin-bottom: var(--space-4);
+}
+.regional-bars {
+  display: grid;
+  gap: var(--space-3);
+}
+.regional-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 88px;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  font-size: var(--text-sm);
+}
+.regional-row .regional-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.regional-row .regional-name i {
+  font-style: normal;
+  line-height: 1;
 }
 .regional-row strong {
   font-weight: 400;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
-.regional-row i {
-  font-style: normal;
+.regional-row.missing .regional-name,
+.regional-row.missing strong {
+  color: var(--muted);
 }
 .regional-track {
-  height: 4px;
+  height: 6px;
   background: #333;
-  margin: 10px 0;
+  border-radius: 3px;
+  overflow: hidden;
 }
 .regional-track i {
   display: block;
   height: 100%;
+  font-style: normal;
+}
+.regional-row .regional-missing {
+  grid-column: 2 / -1;
+  text-align: left;
 }
 .regional-row small {
+  grid-column: 2 / -1;
   font-size: var(--text-xs);
   color: var(--muted);
 }
@@ -1255,9 +1298,6 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .interval-value strong {
     font-size: var(--text-base);
   }
-  .regional-bars {
-    grid-template-columns: 1fr;
-  }
   .legend-hint {
     display: none;
   }
@@ -1393,6 +1433,13 @@ html[data-input="keyboard"] .select-popup[data-ending-style] {
   .year-control {
     gap: var(--space-3);
     font-size: var(--text-xs);
+  }
+  .regional-row {
+    grid-template-columns: 104px minmax(0, 1fr) 64px;
+    column-gap: var(--space-3);
+  }
+  .regional-row small {
+    font-size: var(--text-2xs);
   }
   .result-details summary {
     min-height: 60px;
