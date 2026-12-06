@@ -12,7 +12,7 @@ This directory is the content source for a future thesis reader page. Nothing he
 | `01-introduction.md` | 1 Introduction | 13-14 |
 | `02-aim-objectives-limitations.md` | 2 Aim, objectives, and limitations | 15-18 |
 | `03-background.md` | 3 Background (Tables 1-6, Figures 1-7) | 19-40 |
-| `04-autonomous-technology-implications.md` | 4 Autonomous technology and ride-sharing implications (Figures 8-10) | 41-54 |
+| `04-autonomous-technology-implications.md` | 4 Autonomous technology and ride-sharing implications (Figures 8-10) | 41-55 |
 | `05-adoption-economic-impact-model.md` | 5 Adoption and economic impact model (Tables 7-12, Figures 11-28) | 55-86 |
 | `06-conclusions.md` | 6 Conclusions | 87-89 |
 | `references.md` | References | 90-104 |

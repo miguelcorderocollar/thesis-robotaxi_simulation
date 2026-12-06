@@ -5,8 +5,6 @@ slug: adoption-economic-impact-model
 sourcePages: "55-86"
 ---
 
-last decade, it was unstoppable, no amount of media or politicians’ manipulation could stop it, and anyone who analysed the issue from an objective point of view saw it coming.
-
 # 5. Adoption and economic impact model
 
 The practical part of this master thesis consists of a simulation model for the rate of adoption and economic impact that the deployment of the Robotaxi network may have. The model is flexible and the user can edit the input variables of the model, this is crucial because there is a wide range of opinions on many of the most relevant variables, and it is important for the model to be able to adapt to the different possible scenarios. The objective it is not to predict the future but creating a model where everyone can input their predictions and get the potential results in return. Nevertheless, for analysing the output of the model conservative input data will be used, this data is based on Tesla’s projections, electric vehicle experts, the current state of the technology and the industry’s competitive landscape.
