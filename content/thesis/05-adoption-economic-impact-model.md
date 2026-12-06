@@ -218,21 +218,15 @@ As it has been previously exposed in the implications the pollution in cities ha
 
 $$\text{Savings Polution USA}[year][i] = \text{Robotaxi Miles}[\text{'USA'}][year][i] \ast \frac{1.3}{25.4} \ast (\text{CO}_2\text{ICE per Mile} - \text{CO}_2\text{ EV per Mile}) / \text{CO}_2\text{ICE per Mile}$$
 
-1.3
-
-25.4
-
 **Cars displaced per year**
 
 According to the U.S. Department of Transportation Federal Highway Administration (2018), the average miles driven per year per driver are 13476, which means that the calculation the numbers of cars displaced by the Robotaxi network can be done. This metric is not perfect because the driven miles will increase because of the cheaper price and easier access to transportation, but it is still a good indicative of the potential impact of the service.
 
 $$\text{Cars displaced}[year][i] = \frac{\text{Robotaxi Miles}[\text{'USA'}][year][i]}{13476}$$
 
-13476
-
 To calculate the capability for displacement that each Robotaxi car has metric the number of Robotaxis in the network have been calculated.
 
-$$\text{Robotaxies in the network}[year][i] = \text{Cummulative Cars}[\text{'USA'}][year][i] \ast \text{Network Participation}[i]$$
+$$\text{Robotaxies in the network}[year][i] = \text{Cummulative Cars}[\text{'USA'}[year][i] \ast \text{Network Participation}[i]$$
 
 $$\text{Displacement Coefficient}[year][i] = \frac{\text{Cars displaced}[year][i]}{\text{Robotaxies in the network}[year][i]}$$
 
