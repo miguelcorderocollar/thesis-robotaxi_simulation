@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Robotaxi with sensor waves">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064e3b"/><stop offset="1" stop-color="#022c22"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M96 330 L96 298 Q96 276 120 270 L168 258 L206 212 Q216 200 232 200 L322 200 Q338 200 348 212 L378 252 L400 258 Q420 264 420 286 L420 330 Q420 346 404 346 L112 346 Q96 346 96 330 Z" fill="#6ee7b7"/>
+  <path d="M214 224 L322 224 L352 258 L194 258 Z" fill="#064e3b"/>
+  <circle cx="168" cy="346" r="40" fill="#022c22"/><circle cx="168" cy="346" r="22" fill="#a7f3d0"/>
+  <circle cx="352" cy="346" r="40" fill="#022c22"/><circle cx="352" cy="346" r="22" fill="#a7f3d0"/>
+  <rect x="254" y="176" width="28" height="26" rx="6" fill="#ecfdf5"/>
+  <g fill="none" stroke="#ecfdf5" stroke-width="14" stroke-linecap="round">
+    <path d="M222 150 Q268 110 314 150"/>
+    <path d="M190 118 Q268 52 346 118" opacity=".6"/>
+  </g>
+</svg>
