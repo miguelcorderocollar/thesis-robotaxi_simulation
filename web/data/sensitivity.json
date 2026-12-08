@@ -1,0 +1,2522 @@
+{
+  "metadata": {
+    "method": "spearman-rank-correlation",
+    "description": "Spearman rank correlation between each sampled assumption and each output across one Monte Carlo run; low/high are the mean output over the draws where the assumption fell in its lowest/highest fifth.",
+    "configuration": "Thesis reference",
+    "configHash": "sha256:86ef7a2d4ce20129916277f867b6080e2eba39dd6554c2ba6b5be5d4655ef749",
+    "configHashCovers": "Every configuration field except seed and numSimulations.",
+    "seed": 20300907,
+    "draws": 20000,
+    "batchSize": 5000,
+    "batchSeeds": "Batch k uses seed + k.",
+    "tailFraction": 0.2,
+    "reportingYears": [
+      2025,
+      2030,
+      2039
+    ],
+    "generatedAt": "2026-12-06T18:09:48.114Z",
+    "caveat": "These are properties of the model under the 2021 thesis assumptions, not real-world forecasts.",
+    "documentation": "docs/sensitivity-method.md"
+  },
+  "outputDefinitions": {
+    "robotaxiMiles": {
+      "label": "Robotaxi miles",
+      "unit": "miles per year"
+    },
+    "revenue": {
+      "label": "Platform revenue",
+      "unit": "USD per year"
+    },
+    "fleet": {
+      "label": "Fleet in service",
+      "unit": "vehicles"
+    },
+    "co2Saved": {
+      "label": "CO₂ saved",
+      "unit": "tonnes per year"
+    },
+    "usPercentageVmt": {
+      "label": "US VMT share",
+      "unit": "share of US vehicle miles"
+    }
+  },
+  "factors": [
+    {
+      "id": "network-participation",
+      "label": "Network participation",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "hours-day",
+      "label": "Hours per day",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "days-week",
+      "label": "Days per week",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "miles-hour",
+      "label": "Miles per hour",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "ocupacy",
+      "label": "Paid occupancy",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "price-mile",
+      "label": "Price per mile",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "price-mile-asia",
+      "label": "Price per mile (Asia)",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "platform-fee",
+      "label": "Platform fee",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "costs-mile",
+      "label": "Costs per mile",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "car-lifespan",
+      "label": "Car lifespan",
+      "group": "operating",
+      "summary": "The draw's sampled value."
+    },
+    {
+      "id": "production-growth",
+      "label": "Production growth",
+      "group": "production growth",
+      "summary": "Cumulative production from 2022 to the reporting year, relative to 2021 production: the sum over years of the product of (1 + growth) up to each year."
+    },
+    {
+      "id": "share-usa",
+      "label": "Production share: USA",
+      "group": "regional mix",
+      "summary": "Mean of the raw (pre-normalization) share draws over 2022 to the reporting year."
+    },
+    {
+      "id": "share-europe",
+      "label": "Production share: Europe",
+      "group": "regional mix",
+      "summary": "Mean of the raw (pre-normalization) share draws over 2022 to the reporting year."
+    },
+    {
+      "id": "share-china",
+      "label": "Production share: China",
+      "group": "regional mix",
+      "summary": "Mean of the raw (pre-normalization) share draws over 2022 to the reporting year."
+    },
+    {
+      "id": "share-apac-excl-china",
+      "label": "Production share: APAC excl China",
+      "group": "regional mix",
+      "summary": "Mean of the raw (pre-normalization) share draws over 2022 to the reporting year."
+    },
+    {
+      "id": "share-canada",
+      "label": "Production share: Canada",
+      "group": "regional mix",
+      "summary": "Mean of the raw (pre-normalization) share draws over 2022 to the reporting year."
+    },
+    {
+      "id": "launch-usa",
+      "label": "Launch date: USA",
+      "group": "deployment",
+      "summary": "The draw's sampled deployment date."
+    },
+    {
+      "id": "launch-europe",
+      "label": "Launch date: Europe",
+      "group": "deployment",
+      "summary": "The draw's sampled deployment date."
+    },
+    {
+      "id": "launch-china",
+      "label": "Launch date: China",
+      "group": "deployment",
+      "summary": "The draw's sampled deployment date."
+    },
+    {
+      "id": "launch-apac-excl-china",
+      "label": "Launch date: APAC excl China",
+      "group": "deployment",
+      "summary": "The draw's sampled deployment date."
+    },
+    {
+      "id": "launch-canada",
+      "label": "Launch date: Canada",
+      "group": "deployment",
+      "summary": "The draw's sampled deployment date."
+    }
+  ],
+  "results": [
+    {
+      "output": "robotaxiMiles",
+      "year": 2025,
+      "mean": 96182900000,
+      "rankRegressionR2": 0.8976,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5533,
+          "rhoStandardError": 0.00527,
+          "lowMean": 68847500000,
+          "highMean": 125078000000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.3963,
+          "rhoStandardError": 0.00619,
+          "lowMean": 75168900000,
+          "highMean": 115729000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.3882,
+          "rhoStandardError": 0.00623,
+          "lowMean": 75883300000,
+          "highMean": 115735000000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.3352,
+          "rhoStandardError": 0.00645,
+          "lowMean": 108498000000,
+          "highMean": 76580400000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3303,
+          "rhoStandardError": 0.00647,
+          "lowMean": 79239600000,
+          "highMean": 112754000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1804,
+          "rhoStandardError": 0.0069,
+          "lowMean": 86353700000,
+          "highMean": 105348000000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.1513,
+          "rhoStandardError": 0.00695,
+          "lowMean": 88148700000,
+          "highMean": 104168000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": -0.08933,
+          "rhoStandardError": 0.00703,
+          "lowMean": 97512600000,
+          "highMean": 87751800000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.05274,
+          "rhoStandardError": 0.00706,
+          "lowMean": 97345500000,
+          "highMean": 92498200000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.04222,
+          "rhoStandardError": 0.00706,
+          "lowMean": 97789500000,
+          "highMean": 93613500000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.0114,
+          "rhoStandardError": 0.00707,
+          "lowMean": 96734600000,
+          "highMean": 97518200000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.01091,
+          "rhoStandardError": 0.00707,
+          "lowMean": 94750300000,
+          "highMean": 95985500000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.008998,
+          "rhoStandardError": 0.00707,
+          "lowMean": 96734800000,
+          "highMean": 96677700000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.007885,
+          "rhoStandardError": 0.00707,
+          "lowMean": 97118100000,
+          "highMean": 95453100000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": -0.004192,
+          "rhoStandardError": 0.00707,
+          "lowMean": 96217500000,
+          "highMean": 95672000000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.002982,
+          "rhoStandardError": 0.00707,
+          "lowMean": 95764600000,
+          "highMean": 96284500000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.001709,
+          "rhoStandardError": 0.00707,
+          "lowMean": 95896500000,
+          "highMean": 95992400000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.001537,
+          "rhoStandardError": 0.00707,
+          "lowMean": 96021800000,
+          "highMean": 95957100000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.001381,
+          "rhoStandardError": 0.00707,
+          "lowMean": 95447400000,
+          "highMean": 95627700000
+        },
+        {
+          "factorId": "share-china",
+          "rho": 0.001266,
+          "rhoStandardError": 0.00707,
+          "lowMean": 95805600000,
+          "highMean": 96247300000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.00008428,
+          "rhoStandardError": 0.00707,
+          "lowMean": 95662600000,
+          "highMean": 96429300000
+        }
+      ]
+    },
+    {
+      "output": "revenue",
+      "year": 2025,
+      "mean": 26548500000,
+      "rankRegressionR2": 0.9024,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.4788,
+          "rhoStandardError": 0.00575,
+          "lowMean": 18944400000,
+          "highMean": 34514700000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.3791,
+          "rhoStandardError": 0.00627,
+          "lowMean": 20502200000,
+          "highMean": 32809800000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.3405,
+          "rhoStandardError": 0.00643,
+          "lowMean": 20795500000,
+          "highMean": 32098000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.3367,
+          "rhoStandardError": 0.00645,
+          "lowMean": 20890100000,
+          "highMean": 31915900000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.3229,
+          "rhoStandardError": 0.0065,
+          "lowMean": 30345200000,
+          "highMean": 20442800000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.2853,
+          "rhoStandardError": 0.00663,
+          "lowMean": 21773800000,
+          "highMean": 31090400000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.2686,
+          "rhoStandardError": 0.00668,
+          "lowMean": 22229000000,
+          "highMean": 31206000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1558,
+          "rhoStandardError": 0.00694,
+          "lowMean": 23806700000,
+          "highMean": 29124900000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.1304,
+          "rhoStandardError": 0.00698,
+          "lowMean": 24321800000,
+          "highMean": 28603900000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.0766,
+          "rhoStandardError": 0.00704,
+          "lowMean": 25520300000,
+          "highMean": 28146000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": -0.05911,
+          "rhoStandardError": 0.00705,
+          "lowMean": 26786700000,
+          "highMean": 24690400000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.04928,
+          "rhoStandardError": 0.00706,
+          "lowMean": 26797100000,
+          "highMean": 25450900000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.02994,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26965900000,
+          "highMean": 25951000000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.01102,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26129200000,
+          "highMean": 26540300000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.007177,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26771700000,
+          "highMean": 26196000000
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.006635,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26599200000,
+          "highMean": 26406600000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.005452,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26394000000,
+          "highMean": 26556100000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.003798,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26371900000,
+          "highMean": 26504000000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.001708,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26468300000,
+          "highMean": 26557200000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": -0.0008131,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26421000000,
+          "highMean": 26326300000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": -0.0002376,
+          "rhoStandardError": 0.00707,
+          "lowMean": 26557200000,
+          "highMean": 26572700000
+        }
+      ]
+    },
+    {
+      "output": "fleet",
+      "year": 2025,
+      "mean": 13897200,
+      "rankRegressionR2": 1,
+      "factors": [
+        {
+          "factorId": "production-growth",
+          "rho": 1,
+          "rhoStandardError": 0,
+          "lowMean": 12741400,
+          "highMean": 15086100
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01222,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13906700,
+          "highMean": 13868500
+        },
+        {
+          "factorId": "hours-day",
+          "rho": -0.01197,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13913400,
+          "highMean": 13880300
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.01082,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13879900,
+          "highMean": 13908700
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.009701,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13891900,
+          "highMean": 13909400
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.008851,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13881800,
+          "highMean": 13912800
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.006681,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13893200,
+          "highMean": 13905700
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.006407,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13902000,
+          "highMean": 13904700
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": -0.005533,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13894800,
+          "highMean": 13885700
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.005506,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13897700,
+          "highMean": 13900800
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.00542,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13880500,
+          "highMean": 13891600
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.00467,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13881000,
+          "highMean": 13895800
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.003491,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13890500,
+          "highMean": 13902300
+        },
+        {
+          "factorId": "price-mile",
+          "rho": -0.002711,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13903200,
+          "highMean": 13898600
+        },
+        {
+          "factorId": "share-canada",
+          "rho": 0.002222,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13891200,
+          "highMean": 13894600
+        },
+        {
+          "factorId": "share-china",
+          "rho": 0.002185,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13885200,
+          "highMean": 13889900
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": -0.001794,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13904200,
+          "highMean": 13901200
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.001438,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13885700,
+          "highMean": 13888000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.0009713,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13899100,
+          "highMean": 13892400
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.0006427,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13880400,
+          "highMean": 13900500
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.0004992,
+          "rhoStandardError": 0.00707,
+          "lowMean": 13907200,
+          "highMean": 13905200
+        }
+      ]
+    },
+    {
+      "output": "co2Saved",
+      "year": 2025,
+      "mean": 19622000,
+      "rankRegressionR2": 0.8971,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5328,
+          "rhoStandardError": 0.00541,
+          "lowMean": 14040100,
+          "highMean": 25533500
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.4199,
+          "rhoStandardError": 0.00608,
+          "lowMean": 22824800,
+          "highMean": 14498700
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.3811,
+          "rhoStandardError": 0.00626,
+          "lowMean": 15320500,
+          "highMean": 23599000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.3728,
+          "rhoStandardError": 0.0063,
+          "lowMean": 15488500,
+          "highMean": 23609500
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.317,
+          "rhoStandardError": 0.00652,
+          "lowMean": 16178100,
+          "highMean": 23008700
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1739,
+          "rhoStandardError": 0.00691,
+          "lowMean": 17613700,
+          "highMean": 21482400
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.1452,
+          "rhoStandardError": 0.00696,
+          "lowMean": 17987800,
+          "highMean": 21248700
+        },
+        {
+          "factorId": "launch-china",
+          "rho": -0.06264,
+          "rhoStandardError": 0.00705,
+          "lowMean": 19790400,
+          "highMean": 18356000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.06097,
+          "rhoStandardError": 0.00705,
+          "lowMean": 19898900,
+          "highMean": 18699300
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.0208,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19959700,
+          "highMean": 19326300
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.01252,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19321700,
+          "highMean": 19606700
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.01177,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19735500,
+          "highMean": 19925600
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.008994,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19656900,
+          "highMean": 19514700
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.008398,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19727200,
+          "highMean": 19707800
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.006383,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19498500,
+          "highMean": 19674900
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.005579,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19435000,
+          "highMean": 19573300
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.003624,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19522100,
+          "highMean": 19630300
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.002811,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19704900,
+          "highMean": 19699300
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.002111,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19542400,
+          "highMean": 19630200
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.001926,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19600200,
+          "highMean": 19598800
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.0001664,
+          "rhoStandardError": 0.00707,
+          "lowMean": 19570900,
+          "highMean": 19567100
+        }
+      ]
+    },
+    {
+      "output": "usPercentageVmt",
+      "year": 2025,
+      "mean": 0.0116164,
+      "rankRegressionR2": 0.8741,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5791,
+          "rhoStandardError": 0.00508,
+          "lowMean": 0.00831485,
+          "highMean": 0.0151046
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4164,
+          "rhoStandardError": 0.00609,
+          "lowMean": 0.00909696,
+          "highMean": 0.0139614
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4145,
+          "rhoStandardError": 0.0061,
+          "lowMean": 0.0091789,
+          "highMean": 0.0140532
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3462,
+          "rhoStandardError": 0.00641,
+          "lowMean": 0.00957637,
+          "highMean": 0.0136627
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1879,
+          "rhoStandardError": 0.00688,
+          "lowMean": 0.0104449,
+          "highMean": 0.0127583
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.1515,
+          "rhoStandardError": 0.00695,
+          "lowMean": 0.0106888,
+          "highMean": 0.0124914
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.1097,
+          "rhoStandardError": 0.00701,
+          "lowMean": 0.0119143,
+          "highMean": 0.010506
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.05315,
+          "rhoStandardError": 0.00706,
+          "lowMean": 0.0112772,
+          "highMean": 0.0119126
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.04481,
+          "rhoStandardError": 0.00706,
+          "lowMean": 0.0118783,
+          "highMean": 0.0113551
+        },
+        {
+          "factorId": "share-europe",
+          "rho": -0.03412,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0118117,
+          "highMean": 0.0113459
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01756,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0118127,
+          "highMean": 0.0115055
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.01133,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0116621,
+          "highMean": 0.0117599
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.007232,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0116869,
+          "highMean": 0.0115863
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.006825,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0116762,
+          "highMean": 0.0116674
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.005917,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.011623,
+          "highMean": 0.0116361
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.005279,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0115128,
+          "highMean": 0.0116293
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.005028,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0114477,
+          "highMean": 0.0115558
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0115178,
+          "highMean": 0.0115714
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.002381,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0115543,
+          "highMean": 0.0115933
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.00223,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0116022,
+          "highMean": 0.0116179
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.0009454,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0116677,
+          "highMean": 0.0116923
+        }
+      ]
+    },
+    {
+      "output": "robotaxiMiles",
+      "year": 2030,
+      "mean": 559614000000,
+      "rankRegressionR2": 0.9377,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5922,
+          "rhoStandardError": 0.00498,
+          "lowMean": 402050000000,
+          "highMean": 725948000000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4229,
+          "rhoStandardError": 0.00606,
+          "lowMean": 438555000000,
+          "highMean": 672125000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4215,
+          "rhoStandardError": 0.00607,
+          "lowMean": 442450000000,
+          "highMean": 675415000000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3562,
+          "rhoStandardError": 0.00637,
+          "lowMean": 459596000000,
+          "highMean": 656619000000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.2591,
+          "rhoStandardError": 0.00671,
+          "lowMean": 487607000000,
+          "highMean": 637970000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1917,
+          "rhoStandardError": 0.00687,
+          "lowMean": 503286000000,
+          "highMean": 614345000000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01207,
+          "rhoStandardError": 0.00707,
+          "lowMean": 561372000000,
+          "highMean": 563272000000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.01103,
+          "rhoStandardError": 0.00707,
+          "lowMean": 557825000000,
+          "highMean": 562172000000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.009589,
+          "rhoStandardError": 0.00707,
+          "lowMean": 550663000000,
+          "highMean": 558129000000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.00843,
+          "rhoStandardError": 0.00707,
+          "lowMean": 563262000000,
+          "highMean": 557399000000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.008258,
+          "rhoStandardError": 0.00707,
+          "lowMean": 560061000000,
+          "highMean": 555484000000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.006528,
+          "rhoStandardError": 0.00707,
+          "lowMean": 557373000000,
+          "highMean": 558925000000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.006054,
+          "rhoStandardError": 0.00707,
+          "lowMean": 558208000000,
+          "highMean": 556224000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.005815,
+          "rhoStandardError": 0.00707,
+          "lowMean": 554291000000,
+          "highMean": 560047000000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.005387,
+          "rhoStandardError": 0.00707,
+          "lowMean": 564182000000,
+          "highMean": 564920000000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.003708,
+          "rhoStandardError": 0.00707,
+          "lowMean": 558214000000,
+          "highMean": 560610000000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003375,
+          "rhoStandardError": 0.00707,
+          "lowMean": 555587000000,
+          "highMean": 557192000000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.003361,
+          "rhoStandardError": 0.00707,
+          "lowMean": 559513000000,
+          "highMean": 559496000000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.002974,
+          "rhoStandardError": 0.00707,
+          "lowMean": 562565000000,
+          "highMean": 561320000000
+        },
+        {
+          "factorId": "share-china",
+          "rho": 0.001004,
+          "rhoStandardError": 0.00707,
+          "lowMean": 559874000000,
+          "highMean": 563636000000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.000006853,
+          "rhoStandardError": 0.00707,
+          "lowMean": 559615000000,
+          "highMean": 558966000000
+        }
+      ]
+    },
+    {
+      "output": "revenue",
+      "year": 2030,
+      "mean": 155159000000,
+      "rankRegressionR2": 0.9332,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5058,
+          "rhoStandardError": 0.00559,
+          "lowMean": 111257000000,
+          "highMean": 201167000000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.4078,
+          "rhoStandardError": 0.00614,
+          "lowMean": 119645000000,
+          "highMean": 191929000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.3606,
+          "rhoStandardError": 0.00635,
+          "lowMean": 122440000000,
+          "highMean": 186934000000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.3606,
+          "rhoStandardError": 0.00635,
+          "lowMean": 121885000000,
+          "highMean": 187287000000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3056,
+          "rhoStandardError": 0.00656,
+          "lowMean": 126842000000,
+          "highMean": 182012000000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.2914,
+          "rhoStandardError": 0.00661,
+          "lowMean": 129801000000,
+          "highMean": 182792000000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.2251,
+          "rhoStandardError": 0.0068,
+          "lowMean": 134832000000,
+          "highMean": 176474000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1636,
+          "rhoStandardError": 0.00693,
+          "lowMean": 139277000000,
+          "highMean": 170556000000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.07214,
+          "rhoStandardError": 0.00704,
+          "lowMean": 149798000000,
+          "highMean": 163465000000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.01663,
+          "rhoStandardError": 0.00707,
+          "lowMean": 153893000000,
+          "highMean": 156617000000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.01053,
+          "rhoStandardError": 0.00707,
+          "lowMean": 154088000000,
+          "highMean": 154813000000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.008928,
+          "rhoStandardError": 0.00707,
+          "lowMean": 152562000000,
+          "highMean": 154775000000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.00878,
+          "rhoStandardError": 0.00707,
+          "lowMean": 155488000000,
+          "highMean": 154165000000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.008231,
+          "rhoStandardError": 0.00707,
+          "lowMean": 154184000000,
+          "highMean": 155493000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.00666,
+          "rhoStandardError": 0.00707,
+          "lowMean": 153698000000,
+          "highMean": 155090000000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.005808,
+          "rhoStandardError": 0.00707,
+          "lowMean": 156143000000,
+          "highMean": 154169000000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.002941,
+          "rhoStandardError": 0.00707,
+          "lowMean": 156298000000,
+          "highMean": 155211000000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.002432,
+          "rhoStandardError": 0.00707,
+          "lowMean": 154773000000,
+          "highMean": 154110000000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.002085,
+          "rhoStandardError": 0.00707,
+          "lowMean": 154574000000,
+          "highMean": 155405000000
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.001449,
+          "rhoStandardError": 0.00707,
+          "lowMean": 155369000000,
+          "highMean": 156661000000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.00001941,
+          "rhoStandardError": 0.00707,
+          "lowMean": 154555000000,
+          "highMean": 154198000000
+        }
+      ]
+    },
+    {
+      "output": "fleet",
+      "year": 2030,
+      "mean": 69329300,
+      "rankRegressionR2": 0.9997,
+      "factors": [
+        {
+          "factorId": "production-growth",
+          "rho": 0.9999,
+          "rhoStandardError": 0.00000258,
+          "lowMean": 60298500,
+          "highMean": 78966600
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01678,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69398200,
+          "highMean": 69140100
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.01355,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69218100,
+          "highMean": 69468800
+        },
+        {
+          "factorId": "hours-day",
+          "rho": -0.01083,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69455000,
+          "highMean": 69208900
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.01029,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69180000,
+          "highMean": 69396900
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.00967,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69365700,
+          "highMean": 69170500
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.008918,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69301100,
+          "highMean": 69369800
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": -0.00891,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69522600,
+          "highMean": 69295400
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.00614,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69307000,
+          "highMean": 69445500
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.005644,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69204300,
+          "highMean": 69346600
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.00502,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69323900,
+          "highMean": 69372300
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.004968,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69438400,
+          "highMean": 69342200
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.004465,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69346700,
+          "highMean": 69351500
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.004376,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69253800,
+          "highMean": 69323500
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.003507,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69398800,
+          "highMean": 69156100
+        },
+        {
+          "factorId": "share-usa",
+          "rho": -0.002261,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69419400,
+          "highMean": 69476200
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.001733,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69533200,
+          "highMean": 69413300
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.001426,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69309000,
+          "highMean": 69383300
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": 0.001213,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69113000,
+          "highMean": 69314000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.0009278,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69283200,
+          "highMean": 69233100
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": -0.00002298,
+          "rhoStandardError": 0.00707,
+          "lowMean": 69228000,
+          "highMean": 69264700
+        }
+      ]
+    },
+    {
+      "output": "co2Saved",
+      "year": 2030,
+      "mean": 116114000,
+      "rankRegressionR2": 0.9377,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5919,
+          "rhoStandardError": 0.00498,
+          "lowMean": 83425000,
+          "highMean": 150615000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4227,
+          "rhoStandardError": 0.00606,
+          "lowMean": 90988600,
+          "highMean": 139458000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4213,
+          "rhoStandardError": 0.00607,
+          "lowMean": 91807100,
+          "highMean": 140133000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.356,
+          "rhoStandardError": 0.00637,
+          "lowMean": 95378200,
+          "highMean": 136223000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.2595,
+          "rhoStandardError": 0.00671,
+          "lowMean": 101157000,
+          "highMean": 132393000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1919,
+          "rhoStandardError": 0.00687,
+          "lowMean": 104432000,
+          "highMean": 127479000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.02064,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116969000,
+          "highMean": 114539000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.02033,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115186000,
+          "highMean": 117198000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01195,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116484000,
+          "highMean": 116867000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.009924,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115437000,
+          "highMean": 116176000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.009421,
+          "rhoStandardError": 0.00707,
+          "lowMean": 114270000,
+          "highMean": 115793000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.008546,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116852000,
+          "highMean": 115638000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.007866,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115936000,
+          "highMean": 115301000
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.007843,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116711000,
+          "highMean": 116428000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.005551,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115018000,
+          "highMean": 116196000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.005044,
+          "rhoStandardError": 0.00707,
+          "lowMean": 117072000,
+          "highMean": 117208000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.003555,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115846000,
+          "highMean": 116308000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003337,
+          "rhoStandardError": 0.00707,
+          "lowMean": 115270000,
+          "highMean": 115606000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.003204,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116080000,
+          "highMean": 116088000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.002987,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116728000,
+          "highMean": 116470000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.0000376,
+          "rhoStandardError": 0.00707,
+          "lowMean": 116115000,
+          "highMean": 115976000
+        }
+      ]
+    },
+    {
+      "output": "usPercentageVmt",
+      "year": 2030,
+      "mean": 0.0565038,
+      "rankRegressionR2": 0.9362,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5906,
+          "rhoStandardError": 0.00499,
+          "lowMean": 0.0406167,
+          "highMean": 0.0733058
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4212,
+          "rhoStandardError": 0.00607,
+          "lowMean": 0.0443281,
+          "highMean": 0.0678515
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4211,
+          "rhoStandardError": 0.00607,
+          "lowMean": 0.0446806,
+          "highMean": 0.0682048
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3555,
+          "rhoStandardError": 0.00637,
+          "lowMean": 0.0464409,
+          "highMean": 0.0662762
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.2552,
+          "rhoStandardError": 0.00672,
+          "lowMean": 0.0493226,
+          "highMean": 0.0643057
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1923,
+          "rhoStandardError": 0.00687,
+          "lowMean": 0.0508123,
+          "highMean": 0.0620591
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.04717,
+          "rhoStandardError": 0.00706,
+          "lowMean": 0.0550809,
+          "highMean": 0.0576375
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.03229,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0574834,
+          "highMean": 0.0559415
+        },
+        {
+          "factorId": "share-europe",
+          "rho": -0.02266,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0572935,
+          "highMean": 0.0557783
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01972,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0568852,
+          "highMean": 0.0557729
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01145,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0567042,
+          "highMean": 0.0568133
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.008621,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0556088,
+          "highMean": 0.056338
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.007918,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0569053,
+          "highMean": 0.056308
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.00701,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0564038,
+          "highMean": 0.0561439
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.005663,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0559796,
+          "highMean": 0.0565377
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.004619,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0569507,
+          "highMean": 0.0570102
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.004066,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0565185,
+          "highMean": 0.0564816
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.00393,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0560744,
+          "highMean": 0.0562903
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.003244,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0568041,
+          "highMean": 0.0566546
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.002446,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0563973,
+          "highMean": 0.0565839
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.0006431,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.0564825,
+          "highMean": 0.0564306
+        }
+      ]
+    },
+    {
+      "output": "robotaxiMiles",
+      "year": 2039,
+      "mean": 1707680000000,
+      "rankRegressionR2": 0.9363,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5701,
+          "rhoStandardError": 0.00515,
+          "lowMean": 1227380000000,
+          "highMean": 2214340000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4071,
+          "rhoStandardError": 0.00614,
+          "lowMean": 1350940000000,
+          "highMean": 2066260000000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4071,
+          "rhoStandardError": 0.00614,
+          "lowMean": 1341310000000,
+          "highMean": 2054020000000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3451,
+          "rhoStandardError": 0.00641,
+          "lowMean": 1401510000000,
+          "highMean": 2005880000000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.3112,
+          "rhoStandardError": 0.00654,
+          "lowMean": 1436080000000,
+          "highMean": 2002200000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1834,
+          "rhoStandardError": 0.00689,
+          "lowMean": 1535630000000,
+          "highMean": 1868890000000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.1778,
+          "rhoStandardError": 0.0069,
+          "lowMean": 1532530000000,
+          "highMean": 1853070000000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01473,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1724770000000,
+          "highMean": 1701640000000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.01186,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1697710000000,
+          "highMean": 1707150000000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01095,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1713500000000,
+          "highMean": 1716380000000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.01066,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1718650000000,
+          "highMean": 1698060000000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.009499,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1712070000000,
+          "highMean": 1696620000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.008713,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1689660000000,
+          "highMean": 1714090000000
+        },
+        {
+          "factorId": "share-china",
+          "rho": 0.005322,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1696440000000,
+          "highMean": 1712120000000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.004637,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1715760000000,
+          "highMean": 1710900000000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.004181,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1723620000000,
+          "highMean": 1722800000000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": -0.003118,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1717710000000,
+          "highMean": 1702820000000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003109,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1695160000000,
+          "highMean": 1702200000000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.003108,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1703770000000,
+          "highMean": 1713010000000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.002529,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1705240000000,
+          "highMean": 1707400000000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.00213,
+          "rhoStandardError": 0.00707,
+          "lowMean": 1706350000000,
+          "highMean": 1707840000000
+        }
+      ]
+    },
+    {
+      "output": "revenue",
+      "year": 2039,
+      "mean": 473189000000,
+      "rankRegressionR2": 0.9324,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.4914,
+          "rhoStandardError": 0.00568,
+          "lowMean": 339510000000,
+          "highMean": 613179000000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.3963,
+          "rhoStandardError": 0.00619,
+          "lowMean": 364930000000,
+          "highMean": 584549000000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.3522,
+          "rhoStandardError": 0.00638,
+          "lowMean": 373500000000,
+          "highMean": 571662000000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.3511,
+          "rhoStandardError": 0.00639,
+          "lowMean": 372587000000,
+          "highMean": 571972000000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.2989,
+          "rhoStandardError": 0.00658,
+          "lowMean": 386614000000,
+          "highMean": 555661000000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.2847,
+          "rhoStandardError": 0.00663,
+          "lowMean": 395389000000,
+          "highMean": 557901000000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.2714,
+          "rhoStandardError": 0.00667,
+          "lowMean": 397432000000,
+          "highMean": 552852000000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1579,
+          "rhoStandardError": 0.00694,
+          "lowMean": 424693000000,
+          "highMean": 518455000000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.1543,
+          "rhoStandardError": 0.00694,
+          "lowMean": 424259000000,
+          "highMean": 513549000000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.0702,
+          "rhoStandardError": 0.00705,
+          "lowMean": 457459000000,
+          "highMean": 498438000000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.009911,
+          "rhoStandardError": 0.00707,
+          "lowMean": 469530000000,
+          "highMean": 475666000000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.009903,
+          "rhoStandardError": 0.00707,
+          "lowMean": 475325000000,
+          "highMean": 469905000000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.008877,
+          "rhoStandardError": 0.00707,
+          "lowMean": 468324000000,
+          "highMean": 474424000000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.00778,
+          "rhoStandardError": 0.00707,
+          "lowMean": 470419000000,
+          "highMean": 475007000000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.007347,
+          "rhoStandardError": 0.00707,
+          "lowMean": 476102000000,
+          "highMean": 469366000000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.005945,
+          "rhoStandardError": 0.00707,
+          "lowMean": 474285000000,
+          "highMean": 474042000000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.005489,
+          "rhoStandardError": 0.00707,
+          "lowMean": 478272000000,
+          "highMean": 473754000000
+        },
+        {
+          "factorId": "share-china",
+          "rho": 0.004421,
+          "rhoStandardError": 0.00707,
+          "lowMean": 471601000000,
+          "highMean": 474400000000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.004395,
+          "rhoStandardError": 0.00707,
+          "lowMean": 476486000000,
+          "highMean": 472852000000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.001723,
+          "rhoStandardError": 0.00707,
+          "lowMean": 471082000000,
+          "highMean": 474106000000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": -0.0001938,
+          "rhoStandardError": 0.00707,
+          "lowMean": 471335000000,
+          "highMean": 470711000000
+        }
+      ]
+    },
+    {
+      "output": "fleet",
+      "year": 2039,
+      "mean": 211549000,
+      "rankRegressionR2": 0.9693,
+      "factors": [
+        {
+          "factorId": "production-growth",
+          "rho": 0.869,
+          "rhoStandardError": 0.00203,
+          "lowMean": 177476000,
+          "highMean": 248214000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.4593,
+          "rhoStandardError": 0.00587,
+          "lowMean": 192637000,
+          "highMean": 230072000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.01733,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211007000,
+          "highMean": 212599000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.01452,
+          "rhoStandardError": 0.00707,
+          "lowMean": 212286000,
+          "highMean": 211361000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.01172,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211106000,
+          "highMean": 211827000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.01033,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211066000,
+          "highMean": 211951000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.00965,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211585000,
+          "highMean": 210938000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": -0.009276,
+          "rhoStandardError": 0.00707,
+          "lowMean": 212394000,
+          "highMean": 211311000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.007707,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211586000,
+          "highMean": 211423000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.007699,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211767000,
+          "highMean": 210516000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.007095,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211266000,
+          "highMean": 211223000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.006877,
+          "rhoStandardError": 0.00707,
+          "lowMean": 212026000,
+          "highMean": 212030000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.006544,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211158000,
+          "highMean": 211855000
+        },
+        {
+          "factorId": "hours-day",
+          "rho": -0.005435,
+          "rhoStandardError": 0.00707,
+          "lowMean": 212053000,
+          "highMean": 211010000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.005334,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211367000,
+          "highMean": 211438000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.004146,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211330000,
+          "highMean": 212020000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": 0.002911,
+          "rhoStandardError": 0.00707,
+          "lowMean": 210656000,
+          "highMean": 211549000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.002075,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211662000,
+          "highMean": 212115000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.00205,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211106000,
+          "highMean": 211069000
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.001016,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211752000,
+          "highMean": 212162000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": -0.00008606,
+          "rhoStandardError": 0.00707,
+          "lowMean": 211901000,
+          "highMean": 212027000
+        }
+      ]
+    },
+    {
+      "output": "co2Saved",
+      "year": 2039,
+      "mean": 354374000,
+      "rankRegressionR2": 0.9363,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.5699,
+          "rhoStandardError": 0.00515,
+          "lowMean": 254691000,
+          "highMean": 459518000
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4072,
+          "rhoStandardError": 0.00614,
+          "lowMean": 280357000,
+          "highMean": 428835000
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4069,
+          "rhoStandardError": 0.00614,
+          "lowMean": 278324000,
+          "highMean": 426197000
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3448,
+          "rhoStandardError": 0.00641,
+          "lowMean": 290888000,
+          "highMean": 416150000
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.3114,
+          "rhoStandardError": 0.00654,
+          "lowMean": 297976000,
+          "highMean": 415520000
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1835,
+          "rhoStandardError": 0.00689,
+          "lowMean": 318620000,
+          "highMean": 387832000
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.1779,
+          "rhoStandardError": 0.0069,
+          "lowMean": 317966000,
+          "highMean": 384567000
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.02354,
+          "rhoStandardError": 0.00707,
+          "lowMean": 359607000,
+          "highMean": 351466000
+        },
+        {
+          "factorId": "share-europe",
+          "rho": 0.01806,
+          "rhoStandardError": 0.00707,
+          "lowMean": 351105000,
+          "highMean": 355479000
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01088,
+          "rhoStandardError": 0.00707,
+          "lowMean": 355597000,
+          "highMean": 356188000
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.01078,
+          "rhoStandardError": 0.00707,
+          "lowMean": 356598000,
+          "highMean": 352326000
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.01067,
+          "rhoStandardError": 0.00707,
+          "lowMean": 355491000,
+          "highMean": 351844000
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.00878,
+          "rhoStandardError": 0.00707,
+          "lowMean": 350629000,
+          "highMean": 355691000
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.004519,
+          "rhoStandardError": 0.00707,
+          "lowMean": 356063000,
+          "highMean": 354989000
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.004119,
+          "rhoStandardError": 0.00707,
+          "lowMean": 357690000,
+          "highMean": 357545000
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003076,
+          "rhoStandardError": 0.00707,
+          "lowMean": 351787000,
+          "highMean": 353223000
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.003047,
+          "rhoStandardError": 0.00707,
+          "lowMean": 353553000,
+          "highMean": 355478000
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.002399,
+          "rhoStandardError": 0.00707,
+          "lowMean": 353881000,
+          "highMean": 354318000
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.002087,
+          "rhoStandardError": 0.00707,
+          "lowMean": 354060000,
+          "highMean": 354386000
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.0007703,
+          "rhoStandardError": 0.00707,
+          "lowMean": 353239000,
+          "highMean": 354135000
+        },
+        {
+          "factorId": "share-usa",
+          "rho": -0.0005161,
+          "rhoStandardError": 0.00707,
+          "lowMean": 355938000,
+          "highMean": 353900000
+        }
+      ]
+    },
+    {
+      "output": "usPercentageVmt",
+      "year": 2039,
+      "mean": 0.170997,
+      "rankRegressionR2": 0.9344,
+      "factors": [
+        {
+          "factorId": "hours-day",
+          "rho": 0.569,
+          "rhoStandardError": 0.00515,
+          "lowMean": 0.122996,
+          "highMean": 0.221623
+        },
+        {
+          "factorId": "network-participation",
+          "rho": 0.4067,
+          "rhoStandardError": 0.00614,
+          "lowMean": 0.135271,
+          "highMean": 0.206919
+        },
+        {
+          "factorId": "ocupacy",
+          "rho": 0.4059,
+          "rhoStandardError": 0.00614,
+          "lowMean": 0.134348,
+          "highMean": 0.205644
+        },
+        {
+          "factorId": "miles-hour",
+          "rho": 0.3447,
+          "rhoStandardError": 0.00641,
+          "lowMean": 0.140388,
+          "highMean": 0.200884
+        },
+        {
+          "factorId": "production-growth",
+          "rho": 0.3095,
+          "rhoStandardError": 0.00655,
+          "lowMean": 0.143927,
+          "highMean": 0.200325
+        },
+        {
+          "factorId": "days-week",
+          "rho": 0.1841,
+          "rhoStandardError": 0.00689,
+          "lowMean": 0.153679,
+          "highMean": 0.187129
+        },
+        {
+          "factorId": "car-lifespan",
+          "rho": 0.1763,
+          "rhoStandardError": 0.0069,
+          "lowMean": 0.153481,
+          "highMean": 0.185402
+        },
+        {
+          "factorId": "share-usa",
+          "rho": 0.02585,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.16931,
+          "highMean": 0.173139
+        },
+        {
+          "factorId": "share-apac-excl-china",
+          "rho": -0.02323,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.173548,
+          "highMean": 0.169657
+        },
+        {
+          "factorId": "share-china",
+          "rho": -0.01846,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.172087,
+          "highMean": 0.169264
+        },
+        {
+          "factorId": "share-europe",
+          "rho": -0.01195,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.172119,
+          "highMean": 0.168853
+        },
+        {
+          "factorId": "platform-fee",
+          "rho": 0.01134,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.171583,
+          "highMean": 0.171839
+        },
+        {
+          "factorId": "share-canada",
+          "rho": -0.01095,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.17155,
+          "highMean": 0.169764
+        },
+        {
+          "factorId": "launch-europe",
+          "rho": -0.0109,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.172127,
+          "highMean": 0.170027
+        },
+        {
+          "factorId": "launch-china",
+          "rho": 0.00793,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.169307,
+          "highMean": 0.17151
+        },
+        {
+          "factorId": "launch-apac-excl-china",
+          "rho": -0.004675,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.171747,
+          "highMean": 0.171245
+        },
+        {
+          "factorId": "price-mile-asia",
+          "rho": 0.00404,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.172498,
+          "highMean": 0.172493
+        },
+        {
+          "factorId": "price-mile",
+          "rho": 0.003389,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.170725,
+          "highMean": 0.171024
+        },
+        {
+          "factorId": "launch-canada",
+          "rho": 0.003138,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.169799,
+          "highMean": 0.17043
+        },
+        {
+          "factorId": "costs-mile",
+          "rho": 0.002842,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.170645,
+          "highMean": 0.171443
+        },
+        {
+          "factorId": "launch-usa",
+          "rho": -0.002056,
+          "rhoStandardError": 0.00707,
+          "lowMean": 0.170952,
+          "highMean": 0.171119
+        }
+      ]
+    }
+  ],
+  "stability": {
+    "seeds": [
+      20300907,
+      20301907,
+      20302907
+    ],
+    "maxAbsRhoDifference": 0.0316,
+    "maxStandardizedDifference": 3.16,
+    "rankingDisagreements": [],
+    "ties": [
+      "robotaxiMiles@2025: launch-europe > miles-hour",
+      "revenue@2030: network-participation > ocupacy",
+      "robotaxiMiles@2039: network-participation > ocupacy",
+      "revenue@2039: network-participation > ocupacy",
+      "co2Saved@2039: network-participation > ocupacy",
+      "usPercentageVmt@2039: network-participation > ocupacy",
+      "revenue@2025: network-participation > launch-europe",
+      "robotaxiMiles@2025: miles-hour > launch-europe"
+    ],
+    "threshold": 0.1,
+    "tieMargin": 3,
+    "drawsPerSeed": 20000
+  }
+}

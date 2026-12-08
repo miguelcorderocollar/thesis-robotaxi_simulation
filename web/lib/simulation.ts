@@ -186,8 +186,13 @@ function dayOfYear(timestamp: number): number {
   return Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / 86400000) + 1;
 }
 
-function deploymentAvailability(config: SimulationConfig, years: number[], random: () => number): Record<Region, Matrix> {
+function deploymentAvailability(
+  config: SimulationConfig,
+  years: number[],
+  random: () => number,
+): { availability: Record<Region, Matrix>; dates: Record<Region, Float64Array> } {
   const result = {} as Record<Region, Matrix>;
+  const dates = {} as Record<Region, Float64Array>;
   for (const region of REGIONS) {
     const range = config.deploymentDates[region];
     const sampledDates = sampleTruncatedNormal(
@@ -207,8 +212,9 @@ function deploymentAvailability(config: SimulationConfig, years: number[], rando
       }
     }
     result[region] = availability;
+    dates[region] = sampledDates;
   }
-  return result;
+  return { availability: result, dates };
 }
 
 function operatingRange(config: SimulationConfig, key: keyof SimulationConfig["generalInputs"], fallback: number): DistributionRange {
@@ -219,7 +225,64 @@ function forecastUsVmt(year: number): number {
   return VMT_JUNE_ROLLING_MEAN[year] ?? VMT_JUNE_ROLLING_MEAN[2050];
 }
 
+/**
+ * Per-draw sampled inputs, exposed for sensitivity analysis. Regional
+ * production shares are the raw draws before the per-year normalization, so
+ * every entry is an independent draw from the distribution the user set.
+ */
+export interface SampledInputs {
+  operating: {
+    "Days/week": Float64Array;
+    "Hours/day": Float64Array;
+    "Miles/hour": Float64Array;
+    "% ocupacy": Float64Array;
+    "Network Participation": Float64Array;
+    "Price/Mile": Float64Array;
+    "Price/Mile Asia": Float64Array;
+    "Platform fee": Float64Array;
+    "Costs/Mile": Float64Array;
+    "Car Lifespan": Float64Array;
+  };
+  /** [draw][yearIndex] sampled production growth. */
+  growthByYear: Matrix;
+  /** [region][draw][yearIndex] raw (pre-normalization) production share draws. */
+  rawRegionalDistribution: Record<Region, Matrix>;
+  /** [region][draw] sampled deployment timestamp (ms since epoch, UTC). */
+  deploymentDates: Record<Region, Float64Array>;
+}
+
+/** Per-draw totals for the headline outputs, [draw][yearIndex]. */
+export interface SimulationDraws {
+  years: number[];
+  inputs: SampledInputs;
+  outputs: {
+    robotaxiMiles: Matrix;
+    revenue: Matrix;
+    fleet: Matrix;
+    co2Saved: Matrix;
+    usPercentageVmt: Matrix | null;
+  };
+}
+
 export function runSimulation(config: SimulationConfig, onProgress?: ProgressCallback): SimulationResult {
+  return simulate(config, onProgress, false).result;
+}
+
+/**
+ * Runs the same engine as `runSimulation` (identical random stream and
+ * results) and also returns every draw's sampled inputs and headline outputs.
+ */
+export function runSimulationDraws(config: SimulationConfig): SimulationDraws {
+  const { draws } = simulate(config, undefined, true);
+  if (!draws) throw new Error("Simulation draws were not captured.");
+  return draws;
+}
+
+function simulate(
+  config: SimulationConfig,
+  onProgress: ProgressCallback | undefined,
+  captureDraws: boolean,
+): { result: SimulationResult; draws: SimulationDraws | null } {
   const started = Date.now();
   const years = YEARS.filter((year) => year <= config.yearsToSimulate);
   const yearCount = years.length;
@@ -257,6 +320,9 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
       for (let simulation = 0; simulation < simulations; simulation += 1) regionalDistribution[region][simulation][year] = sampled[simulation];
     }
   }
+  const rawRegionalDistribution = captureDraws
+    ? (Object.fromEntries(REGIONS.map((region) => [region, regionalDistribution[region].map((row) => Float64Array.from(row))])) as Record<Region, Matrix>)
+    : null;
   for (let simulation = 0; simulation < simulations; simulation += 1) {
     for (let year = 0; year < yearCount; year += 1) {
       let total = 0;
@@ -266,7 +332,7 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
   }
   progress(0.26, "Sampling production scenarios");
 
-  const availability = deploymentAvailability(config, years, random);
+  const { availability, dates: deploymentDates } = deploymentAvailability(config, years, random);
   const production = {} as Record<Region, Matrix>;
   const discontinued = {} as Record<Region, Matrix>;
   const fleet = {} as Record<Region, Matrix>;
@@ -378,13 +444,37 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
   progress(0.9, "Summarizing uncertainty bands");
 
   const regionalYearsSaved = Object.fromEntries(REGIONS.map((region) => [region, scaledMatrix(hoursByRegion[region], 1 / config.impact.hoursInYear)])) as Record<Region, Matrix>;
-  return {
+  const totalFleet = addMatrices(...REGIONS.map((region) => fleet[region]));
+  const draws: SimulationDraws | null = captureDraws && rawRegionalDistribution
+    ? {
+        years,
+        inputs: {
+          operating: {
+            "Days/week": daysPerWeek,
+            "Hours/day": hoursPerDay,
+            "Miles/hour": milesPerHour,
+            "% ocupacy": occupancy,
+            "Network Participation": networkParticipation,
+            "Price/Mile": prices,
+            "Price/Mile Asia": pricesAsia,
+            "Platform fee": platformFees,
+            "Costs/Mile": costs,
+            "Car Lifespan": lifespan,
+          },
+          growthByYear,
+          rawRegionalDistribution,
+          deploymentDates,
+        },
+        outputs: { robotaxiMiles, revenue, fleet: totalFleet, co2Saved, usPercentageVmt },
+      }
+    : null;
+  const result: SimulationResult = {
     years,
     sampleSize: simulations,
     seed: config.seed,
     runtimeMs: Date.now() - started,
     milesPerCar: constantSeries(milesPerCar, years),
-    fleet: summarize(addMatrices(...REGIONS.map((region) => fleet[region]))),
+    fleet: summarize(totalFleet),
     production: summarize(addMatrices(...REGIONS.map((region) => production[region]))),
     discontinued: summarize(addMatrices(...REGIONS.map((region) => discontinued[region]))),
     robotaxiMiles: summarize(robotaxiMiles),
@@ -409,6 +499,7 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
     usPercentageVmt: usPercentageVmt ? summarize(usPercentageVmt) : null,
     regionShares: config.regionalShares,
   };
+  return { result, draws };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
