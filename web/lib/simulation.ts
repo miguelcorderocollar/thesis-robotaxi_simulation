@@ -16,6 +16,7 @@ import type {
   SimulationConfig,
   SimulationResult,
 } from "./types";
+import { updatedUsVmt } from "./updated-prediction";
 
 type Matrix = Float64Array[];
 type ProgressCallback = (value: number, label: string) => void;
@@ -215,7 +216,8 @@ function operatingRange(config: SimulationConfig, key: keyof SimulationConfig["g
   return config.generalInputs?.[key] ?? rangeAround(fallback);
 }
 
-function forecastUsVmt(year: number): number {
+function forecastUsVmt(year: number, table?: "2026"): number {
+  if (table === "2026") return updatedUsVmt(year);
   return VMT_JUNE_ROLLING_MEAN[year] ?? VMT_JUNE_ROLLING_MEAN[2050];
 }
 
@@ -372,7 +374,7 @@ export function runSimulation(config: SimulationConfig, onProgress?: ProgressCal
   if (config.vmt?.enabled) {
     usPercentageVmt = createMatrix(simulations, yearCount);
     for (let simulation = 0; simulation < simulations; simulation += 1) {
-      for (let year = 0; year < yearCount; year += 1) usPercentageVmt[simulation][year] = robotaxiMilesByRegion.USA[simulation][year] / forecastUsVmt(years[year]) / 1_000_000;
+      for (let year = 0; year < yearCount; year += 1) usPercentageVmt[simulation][year] = robotaxiMilesByRegion.USA[simulation][year] / forecastUsVmt(years[year], config.vmt.milesTable) / 1_000_000;
     }
   }
   progress(0.9, "Summarizing uncertainty bands");
@@ -695,6 +697,9 @@ export function validateConfig(config: SimulationConfig): string[] {
     errors.push("vmt must be an object.");
   } else {
     if (typeof config.vmt.enabled !== "boolean") errors.push("vmt.enabled must be a boolean.");
+    if (config.vmt.milesTable !== undefined && config.vmt.milesTable !== "2026") {
+      errors.push('vmt.milesTable must be "2026" or left out.');
+    }
     if (
       !Array.isArray(config.vmt.arimaOrder) ||
       config.vmt.arimaOrder.length !== 3 ||

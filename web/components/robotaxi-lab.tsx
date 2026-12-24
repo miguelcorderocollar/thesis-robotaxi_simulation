@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { InputDashboard } from "./input-dashboard";
 import { LoadingCar } from "./loading-car";
 import { ConfigurationExport } from "./configuration-export";
+import { WhatChanged } from "./what-changed";
 import { WorkspaceSelect } from "./workspace-select";
 import {
   AnimatedDialog,
@@ -12,6 +13,7 @@ import {
 } from "./workspace-ui";
 import {
   createScenario,
+  DEFAULT_PRESET,
   parseConfiguration,
   updateLowerAssumption,
   type ScenarioPreset,
@@ -993,6 +995,7 @@ export function RobotaxiLab() {
   const [mobileInputs, setMobileInputs] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
   const [configJson, setConfigJson] = useState(() =>
     JSON.stringify(DEFAULT_CONFIG, null, 2),
   );
@@ -1011,7 +1014,7 @@ export function RobotaxiLab() {
     lastRunConfig && configSignature !== JSON.stringify(lastRunConfig),
   );
   const preset =
-    (["base", "conservative", "aggressive"] as const).find(
+    (["updated", "base", "conservative", "aggressive"] as const).find(
       (key) => configSignature === JSON.stringify(createScenario(key)),
     ) ?? "custom";
   const unapplied =
@@ -1181,7 +1184,7 @@ export function RobotaxiLab() {
             <button
               type="button"
               className="text-button reset-button"
-              onClick={() => choosePreset("base")}
+              onClick={() => choosePreset(DEFAULT_PRESET)}
             >
               Reset
             </button>
@@ -1191,9 +1194,10 @@ export function RobotaxiLab() {
               label="Starting point"
               value={preset}
               options={[
-                { value: "base", label: "Thesis reference" },
-                { value: "conservative", label: "Conservative" },
-                { value: "aggressive", label: "Aggressive" },
+                { value: "updated", label: "Updated, Dec 2026" },
+                { value: "base", label: "Original thesis, 2021" },
+                { value: "conservative", label: "Thesis, conservative" },
+                { value: "aggressive", label: "Thesis, aggressive" },
                 {
                   value: "custom",
                   label: "Custom assumptions",
@@ -1202,6 +1206,13 @@ export function RobotaxiLab() {
               ]}
               onChange={(value) => choosePreset(value as ScenarioPreset)}
             />
+            <button
+              type="button"
+              className="text-button what-changed-trigger"
+              onClick={() => setChangesOpen(true)}
+            >
+              What changed since 2021
+            </button>
           </div>
           <div className="simple-fields">
             <p className="sr-only" id="lower-assumption-help">
@@ -1404,7 +1415,7 @@ export function RobotaxiLab() {
                     onClick={run}
                     disabled={errors.length > 0}
                   >
-                    Run {preset === "base" ? "thesis reference" : "simulation"}{" "}
+                    Run {preset === "base" ? "original thesis" : "simulation"}{" "}
                     <span aria-hidden="true">↗</span>
                   </button>
                 </section>
@@ -1426,6 +1437,7 @@ export function RobotaxiLab() {
         />
       )}
       {infoOpen && <InfoDialog onClose={() => setInfoOpen(false)} />}
+      {changesOpen && <WhatChanged onClose={() => setChangesOpen(false)} />}
     </div>
   );
 }
@@ -1678,10 +1690,13 @@ function InfoDialog({ onClose }: { onClose: () => void }) {
               </div>
             </section>
             <section>
-              <h3>Thesis reference</h3>
+              <h3>Two predictions</h3>
               <p>
-                The original thesis assumptions and regional deployment windows
-                are historical inputs. They are not an updated forecast.
+                The site opens with a prediction updated in December 2026. It
+                uses what really happened up to now and new estimates for the
+                years ahead. The original 2021 thesis is still here, unchanged:
+                choose it under Assumptions. The conservative and aggressive
+                options vary the thesis, not the update.
               </p>
             </section>
             <section>

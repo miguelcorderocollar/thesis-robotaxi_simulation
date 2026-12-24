@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  DEFAULT_CONFIG,
+  THESIS_CONFIG,
   DEPLOYMENT_DATES,
   HISTORICAL_PRODUCTION,
   PRODUCTION_2021_TOTAL,
@@ -20,7 +20,7 @@ function readCsv(fileName: string): string[][] {
 }
 
 function testConfig(overrides: Partial<SimulationConfig> = {}): SimulationConfig {
-  const generalInputs = { ...DEFAULT_CONFIG.generalInputs, ...(overrides.generalInputs ?? {}) };
+  const generalInputs = { ...THESIS_CONFIG.generalInputs, ...(overrides.generalInputs ?? {}) };
   if (overrides.networkParticipation !== undefined) generalInputs["Network Participation"] = { ...generalInputs["Network Participation"], bear: overrides.networkParticipation };
   if (overrides.hoursPerDay !== undefined) generalInputs["Hours/day"] = { ...generalInputs["Hours/day"], bear: overrides.hoursPerDay };
   if (overrides.milesPerHour !== undefined) generalInputs["Miles/hour"] = { ...generalInputs["Miles/hour"], bear: overrides.milesPerHour };
@@ -29,19 +29,19 @@ function testConfig(overrides: Partial<SimulationConfig> = {}): SimulationConfig
   if (overrides.pricePerMile !== undefined) generalInputs["Price/Mile"] = { ...generalInputs["Price/Mile"], bear: overrides.pricePerMile };
   if (overrides.platformFee !== undefined) generalInputs["Platform fee"] = { ...generalInputs["Platform fee"], bear: overrides.platformFee };
   return {
-    ...DEFAULT_CONFIG,
+    ...THESIS_CONFIG,
     ...overrides,
     numSimulations: overrides.numSimulations ?? 120,
     yearsToSimulate: overrides.yearsToSimulate ?? 2032,
     seed: overrides.seed ?? 42,
-    growth: { ...DEFAULT_CONFIG.growth, ...(overrides.growth ?? {}) },
+    growth: { ...THESIS_CONFIG.growth, ...(overrides.growth ?? {}) },
     generalInputs,
-    growthByYear: { ...DEFAULT_CONFIG.growthByYear, ...(overrides.growthByYear ?? {}) },
-    regionalDistribution: { ...DEFAULT_CONFIG.regionalDistribution, ...(overrides.regionalDistribution ?? {}) },
-    regionalShares: { ...DEFAULT_CONFIG.regionalShares, ...(overrides.regionalShares ?? {}) },
-    deploymentDates: { ...DEFAULT_CONFIG.deploymentDates, ...(overrides.deploymentDates ?? {}) },
-    impact: { ...DEFAULT_CONFIG.impact, ...(overrides.impact ?? {}) },
-    vmt: { ...DEFAULT_CONFIG.vmt, ...(overrides.vmt ?? {}) },
+    growthByYear: { ...THESIS_CONFIG.growthByYear, ...(overrides.growthByYear ?? {}) },
+    regionalDistribution: { ...THESIS_CONFIG.regionalDistribution, ...(overrides.regionalDistribution ?? {}) },
+    regionalShares: { ...THESIS_CONFIG.regionalShares, ...(overrides.regionalShares ?? {}) },
+    deploymentDates: { ...THESIS_CONFIG.deploymentDates, ...(overrides.deploymentDates ?? {}) },
+    impact: { ...THESIS_CONFIG.impact, ...(overrides.impact ?? {}) },
+    vmt: { ...THESIS_CONFIG.vmt, ...(overrides.vmt ?? {}) },
   };
 }
 
@@ -74,7 +74,7 @@ describe("browser simulation engine", () => {
     );
 
     expect(DEPLOYMENT_DATES).toEqual(csvDefaults);
-    expect(DEFAULT_CONFIG.deploymentDates).toEqual(csvDefaults);
+    expect(THESIS_CONFIG.deploymentDates).toEqual(csvDefaults);
   });
 
   it("keeps historical fleet basis equal to the summed production CSV", () => {
@@ -98,10 +98,10 @@ describe("browser simulation engine", () => {
   });
 
   it("keeps every notebook input range and impact output available", () => {
-    expect(Object.keys(DEFAULT_CONFIG.generalInputs)).toHaveLength(10);
-    expect(Object.keys(DEFAULT_CONFIG.growthByYear)).toContain("2039");
-    expect(Object.keys(DEFAULT_CONFIG.regionalDistribution)).toEqual(expect.arrayContaining([...REGIONS]));
-    expect(DEFAULT_CONFIG.impact.co2PerMile.USA.ice).toBe(410.141318);
+    expect(Object.keys(THESIS_CONFIG.generalInputs)).toHaveLength(10);
+    expect(Object.keys(THESIS_CONFIG.growthByYear)).toContain("2039");
+    expect(Object.keys(THESIS_CONFIG.regionalDistribution)).toEqual(expect.arrayContaining([...REGIONS]));
+    expect(THESIS_CONFIG.impact.co2PerMile.USA.ice).toBe(410.141318);
     const result = runSimulation(testConfig({ yearsToSimulate: 2024, vmt: { enabled: true, arimaOrder: [1, 1, 1] } }));
     expect(result.usPercentageVmt).not.toBeNull();
     expect(result.regionalCo2SavedPercentage.USA.average).toHaveLength(3);
@@ -110,9 +110,9 @@ describe("browser simulation engine", () => {
 
   it("rejects invalid regional shares and deployment order", () => {
     const invalid = testConfig({
-      regionalShares: { ...DEFAULT_CONFIG.regionalShares, USA: 0.99 },
+      regionalShares: { ...THESIS_CONFIG.regionalShares, USA: 0.99 },
       deploymentDates: {
-        ...DEFAULT_CONFIG.deploymentDates,
+        ...THESIS_CONFIG.deploymentDates,
         USA: { min: "01/01/2025", bull: "01/01/2024", bear: "01/01/2026", max: "01/01/2029" },
       },
     });
@@ -120,8 +120,8 @@ describe("browser simulation engine", () => {
   });
 
   it("rejects zero divisors and regional-share ranges that can divide by zero", () => {
-    const defaultInputs = DEFAULT_CONFIG.generalInputs;
-    const defaultImpact = DEFAULT_CONFIG.impact;
+    const defaultInputs = THESIS_CONFIG.generalInputs;
+    const defaultImpact = THESIS_CONFIG.impact;
     const cases: Array<{
       name: string;
       config: SimulationConfig;
@@ -141,7 +141,7 @@ describe("browser simulation engine", () => {
         name: "regional distribution",
         config: testConfig({
           regionalDistribution: {
-            ...DEFAULT_CONFIG.regionalDistribution,
+            ...THESIS_CONFIG.regionalDistribution,
             USA: constantRange(0),
           },
         }),
@@ -212,7 +212,7 @@ describe("browser simulation engine", () => {
     ] as const;
 
     for (const [key, minimum, maximum] of boundedInputs) {
-      const original = DEFAULT_CONFIG.generalInputs[key];
+      const original = THESIS_CONFIG.generalInputs[key];
       for (const [endpoint, invalidValue] of [
         ["min", minimum - 0.1],
         ["max", maximum + 0.1],
@@ -220,7 +220,7 @@ describe("browser simulation engine", () => {
         const invalidRange = { ...original, [endpoint]: invalidValue };
         const invalid = testConfig({
           generalInputs: {
-            ...DEFAULT_CONFIG.generalInputs,
+            ...THESIS_CONFIG.generalInputs,
             [key]: invalidRange,
           },
         });
@@ -232,7 +232,7 @@ describe("browser simulation engine", () => {
 
     const boundaryConfig = testConfig({
       generalInputs: {
-        ...DEFAULT_CONFIG.generalInputs,
+        ...THESIS_CONFIG.generalInputs,
         "Hours/day": { min: 0, bear: 0, bull: 24, max: 24 },
         "Days/week": { min: 0, bear: 0, bull: 7, max: 7 },
         "Network Participation": constantRange(0),
@@ -245,7 +245,7 @@ describe("browser simulation engine", () => {
   });
 
   it("keeps zero participation, zero occupancy, and zero-cost runs valid and finite", () => {
-    const baseInputs = DEFAULT_CONFIG.generalInputs;
+    const baseInputs = THESIS_CONFIG.generalInputs;
     const runSettings = { numSimulations: 50, yearsToSimulate: 2022 };
     const scenarios = [
       {
@@ -292,7 +292,7 @@ describe("browser simulation engine", () => {
   it("preserves valid signed emissions outputs when EV intensity exceeds ICE", () => {
     const config = testConfig({
       impact: {
-        ...DEFAULT_CONFIG.impact,
+        ...THESIS_CONFIG.impact,
         co2PerMile: {
           USA: { ice: 100, ev: 200 },
           Europe: { ice: 100, ev: 200 },
@@ -348,7 +348,7 @@ describe("browser simulation engine", () => {
   });
 
   it("matches the Python reference distribution within Monte Carlo tolerance", () => {
-    const result = runSimulation({ ...DEFAULT_CONFIG, numSimulations: 1000, seed: 123 });
+    const result = runSimulation({ ...THESIS_CONFIG, numSimulations: 1000, seed: 123 });
     const index = result.years.indexOf(2030);
     const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
     const closeToPython = (actual: number, reference: number, tolerance = 0.03) => {
@@ -370,7 +370,7 @@ describe("browser simulation engine", () => {
 
   it("keeps the 5,000-draw engine bounded in the optimized runtime", () => {
     const started = performance.now();
-    const result = runSimulation({ ...DEFAULT_CONFIG, numSimulations: 5000, seed: 321 });
+    const result = runSimulation({ ...THESIS_CONFIG, numSimulations: 5000, seed: 321 });
     const elapsed = performance.now() - started;
     expect(result.sampleSize).toBe(5000);
     expect(result.robotaxiMiles.average).toHaveLength(18);

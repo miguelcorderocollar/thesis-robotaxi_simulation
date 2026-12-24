@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, PRESETS } from "./data";
+import { DEFAULT_CONFIG, PRESETS, THESIS_CONFIG, UPDATED_CONFIG } from "./data";
 import {
   createScenario,
+  DEFAULT_PRESET,
   parseConfiguration,
   updateLowerAssumption,
   type ScenarioPreset,
@@ -67,7 +68,7 @@ describe("configuration helpers", () => {
     }
 
     expect(
-      validateConfig({ ...DEFAULT_CONFIG, numSimulations: Number.NaN }),
+      validateConfig({ ...THESIS_CONFIG, numSimulations: Number.NaN }),
     ).toContain("numSimulations must be a finite number.");
   });
 
@@ -76,7 +77,7 @@ describe("configuration helpers", () => {
       hoursPerDay: 9,
       growthByYear: { "2022": { bear: 0.6 }, "2040": { bear: 0.02 } },
       regionalDistribution: { Canada: { bear: 0.009 } },
-      regionalShares: { USA: DEFAULT_CONFIG.regionalShares.USA + 0.001 },
+      regionalShares: { USA: THESIS_CONFIG.regionalShares.USA + 0.001 },
       deploymentDates: { USA: { bear: "02/07/2023" } },
       impact: {
         co2PerMile: { USA: { ice: 420 } },
@@ -87,36 +88,36 @@ describe("configuration helpers", () => {
 
     expect(config.hoursPerDay).toBe(9);
     expect(config.generalInputs["Hours/day"]).toEqual({
-      ...DEFAULT_CONFIG.generalInputs["Hours/day"],
+      ...THESIS_CONFIG.generalInputs["Hours/day"],
       bear: 9,
     });
     expect(config.growthByYear["2022"]).toEqual({
-      ...DEFAULT_CONFIG.growthByYear["2022"],
+      ...THESIS_CONFIG.growthByYear["2022"],
       bear: 0.6,
     });
     expect(config.growthByYear["2040"]).toEqual({
-      ...DEFAULT_CONFIG.growthByYear["2039"],
+      ...THESIS_CONFIG.growthByYear["2039"],
       bear: 0.02,
     });
     expect(config.regionalDistribution.Canada).toEqual({
-      ...DEFAULT_CONFIG.regionalDistribution.Canada,
+      ...THESIS_CONFIG.regionalDistribution.Canada,
       bear: 0.009,
     });
     expect(config.regionalDistribution.USA).toEqual(
-      DEFAULT_CONFIG.regionalDistribution.USA,
+      THESIS_CONFIG.regionalDistribution.USA,
     );
     expect(config.regionalShares.USA).toBe(
-      DEFAULT_CONFIG.regionalShares.USA + 0.001,
+      THESIS_CONFIG.regionalShares.USA + 0.001,
     );
     expect(config.deploymentDates.USA).toEqual({
-      ...DEFAULT_CONFIG.deploymentDates.USA,
+      ...THESIS_CONFIG.deploymentDates.USA,
       bear: "02/07/2023",
     });
     expect(config.deploymentDates.Canada).toEqual(
-      DEFAULT_CONFIG.deploymentDates.Canada,
+      THESIS_CONFIG.deploymentDates.Canada,
     );
     expect(config.impact.co2PerMile.USA).toEqual({
-      ...DEFAULT_CONFIG.impact.co2PerMile.USA,
+      ...THESIS_CONFIG.impact.co2PerMile.USA,
       ice: 420,
     });
     expect(config.impact.productivityPerHour.Canada).toBe(60);
@@ -151,7 +152,7 @@ describe("configuration helpers", () => {
       GeneralInputKey,
       keyof SimulationConfig,
     ][]) {
-      const range = DEFAULT_CONFIG.generalInputs[key];
+      const range = THESIS_CONFIG.generalInputs[key];
       const value = (range.min + range.bull) / 2;
       const config = parsePartial({ [scalar]: value });
 
@@ -165,11 +166,11 @@ describe("configuration helpers", () => {
     for (const preset of presets) {
       const config = createScenario(preset);
       expect(validateConfig(config)).toEqual([]);
-      expect(config.deploymentDates).toEqual(DEFAULT_CONFIG.deploymentDates);
+      expect(config.deploymentDates).toEqual(THESIS_CONFIG.deploymentDates);
       expect(config.regionalDistribution).toEqual(
-        DEFAULT_CONFIG.regionalDistribution,
+        THESIS_CONFIG.regionalDistribution,
       );
-      expect(config.regionalShares).toEqual(DEFAULT_CONFIG.regionalShares);
+      expect(config.regionalShares).toEqual(THESIS_CONFIG.regionalShares);
       for (const [key, scalar] of Object.entries(scalarForInput) as [
         GeneralInputKey,
         keyof SimulationConfig,
@@ -178,7 +179,9 @@ describe("configuration helpers", () => {
       }
     }
 
-    expect(createScenario("base")).toEqual(DEFAULT_CONFIG);
+    expect(createScenario("base")).toEqual(THESIS_CONFIG);
+    expect(createScenario("updated")).toEqual(UPDATED_CONFIG);
+    expect(createScenario(DEFAULT_PRESET)).toEqual(DEFAULT_CONFIG);
     for (const preset of ["conservative", "aggressive"] as const) {
       const config = createScenario(preset);
       const expected = PRESETS[preset];
@@ -193,31 +196,31 @@ describe("configuration helpers", () => {
       ).toBe(1);
     }
     expect(createScenario("base").growthByYear).toEqual(
-      DEFAULT_CONFIG.growthByYear,
+      THESIS_CONFIG.growthByYear,
     );
   });
 
   it("updates any lower assumption without changing endpoints or regional dates", () => {
     for (const key of Object.keys(scalarForInput) as GeneralInputKey[]) {
-      const original = DEFAULT_CONFIG.generalInputs[key];
+      const original = THESIS_CONFIG.generalInputs[key];
       const next = updateLowerAssumption(
-        DEFAULT_CONFIG,
+        THESIS_CONFIG,
         key,
         original.max + 100,
       );
       const updated = next.generalInputs[key];
       expect(updated).toEqual({ ...original, bear: original.bull });
       expect(next[scalarForInput[key]]).toBe(original.bull);
-      expect(next.deploymentDates).toEqual(DEFAULT_CONFIG.deploymentDates);
-      expect(DEFAULT_CONFIG.generalInputs[key]).toEqual(original);
+      expect(next.deploymentDates).toEqual(THESIS_CONFIG.deploymentDates);
+      expect(THESIS_CONFIG.generalInputs[key]).toEqual(original);
     }
 
-    const lowerClamped = updateLowerAssumption(DEFAULT_CONFIG, "Hours/day", -1);
+    const lowerClamped = updateLowerAssumption(THESIS_CONFIG, "Hours/day", -1);
     expect(lowerClamped.generalInputs["Hours/day"].bear).toBe(
-      DEFAULT_CONFIG.generalInputs["Hours/day"].min,
+      THESIS_CONFIG.generalInputs["Hours/day"].min,
     );
     expect(() =>
-      updateLowerAssumption(DEFAULT_CONFIG, "Hours/day", Number.NaN),
+      updateLowerAssumption(THESIS_CONFIG, "Hours/day", Number.NaN),
     ).toThrow(/finite number/);
   });
 });

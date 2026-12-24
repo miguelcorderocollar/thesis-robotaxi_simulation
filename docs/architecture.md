@@ -10,7 +10,8 @@ model/                        Python reference implementation
 web/
   app/                        Next.js App Router entry points and styles
   components/                 Browser UI
-  lib/data.ts                 Typed defaults and compact derived data
+  lib/data.ts                 Thesis settings, default prediction and compact derived data
+  lib/updated-prediction.ts   December 2026 numbers, with reasons and sources
   lib/simulation.ts           Monte Carlo engine
   lib/simulation.worker.ts    Worker boundary for simulation runs
   lib/simulation.test.ts      Regression and behavior tests

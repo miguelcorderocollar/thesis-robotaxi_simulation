@@ -12,7 +12,7 @@ The **Inputs** view shows the sampled probability curves for operating assumptio
 
 Run the model to open **Results**. Select a measure, scrub the reporting year and inspect regional detail, distributions or annual data. Outputs include fleet size, Robotaxi miles, platform and owner revenue, emissions, vehicle displacement, time savings, potential GDP and US vehicle-miles-travelled share. Charts show a mean and the middle 50% of simulated outcomes. Completed results retain the configuration used for that run.
 
-The thesis inputs are historical research assumptions, not an updated forecast. The browser app does not reproduce every notebook diagnostic. See [scope and verification](docs/design/11-ui-review-and-release.md) for details.
+The app opens with a prediction updated in December 2026. The original 2021 thesis settings are still in the picker, unchanged, and "What changed since 2021" lists every number that differs, with its reason and sources. The browser app does not reproduce every notebook diagnostic. See [scope and verification](docs/design/11-ui-review-and-release.md) for details.
 
 ## Run locally
 
