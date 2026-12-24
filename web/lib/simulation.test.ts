@@ -377,3 +377,37 @@ describe("browser simulation engine", () => {
     expect(elapsed).toBeLessThan(5000);
   });
 });
+
+// Mean, P25 and P75 for 2030, then for 2039, at 1,000 draws of the thesis
+// reference. They come from the engine as first published on the site.
+const PUBLISHED = {
+  robotaxiMiles: [562263690969.0607, 415089312272.56757, 676139951800.589, 1715848273523.07, 1253259457383.3813, 2069377776781.7173],
+  revenue: [155723973577.61652, 108229737292.15054, 189768283977.88376, 475556138253.2416, 330396983527.1363, 573884045876.0653],
+  fleet: [69144723.33899201, 64193834.65591443, 73509564.73058912, 211223425.94988558, 190288656.79534006, 229830822.89040986],
+  discontinued: [24126.56753047371, 0, 0, 12159383.458043957, 10493475.902207252, 13766014.9308853],
+  co2Saved: [116605292.7608847, 86299147.14625931, 140112626.50105077, 355922807.899398, 259408601.93801272, 429422656.954645],
+  extraGdp: [1725162532590.9868, 1305204601731.1897, 2077144061301.511, 5248109057700.053, 3922671198388.908, 6374739207076.962],
+  pollutionSavings: [5041795668.807108, 3752822856.870954, 6106058938.904924, 15254841573.391735, 11116153230.194508, 18233740611.472084],
+  carsDisplaced: [13866688.504506562, 10321565.764908237, 16793781.989182804, 41956110.516844735, 30573280.699402615, 50149117.08849113],
+  usPercentageVmt: [0.056794778447393134, 0.04227476810037567, 0.06878348259279637, 0.1718409527358851, 0.12521994100329414, 0.2053973057366673],
+  chinaRevenue: [38369794715.43244, 27388624629.85542, 46097494446.0137, 117705043732.98286, 82989462297.10266, 142470335845.29102],
+  canadaGdpShare: [0.01427323173724716, 0.010770215707876122, 0.01717565327665524, 0.04112168683504225, 0.030823898932947572, 0.049752912089316016],
+};
+
+describe("published results", () => {
+  it("stay the same for the same seed", () => {
+    const result = runSimulation({ ...DEFAULT_CONFIG, numSimulations: 1000 });
+    const actual = {
+      ...result,
+      chinaRevenue: result.regionalRevenue.China,
+      canadaGdpShare: result.regionalExtraGdpPercentage.Canada,
+    };
+    for (const [name, expected] of Object.entries(PUBLISHED)) {
+      const { average, p25, p75 } = actual[name as keyof typeof PUBLISHED]!;
+      const values = [8, 17].flatMap((year) => [average[year], p25[year], p75[year]]);
+      values.forEach((value, index) => {
+        expect(Math.abs(value - expected[index]), `${name}[${index}]`).toBeLessThanOrEqual(Math.abs(expected[index]) * 1e-12);
+      });
+    }
+  });
+});

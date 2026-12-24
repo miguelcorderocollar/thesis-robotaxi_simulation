@@ -1,0 +1,442 @@
+.page {
+  --lit: #ff2b20;
+  --quiet: #b4b4b4;
+  --track: #4a4a4a;
+  --pad: clamp(20px, 3.4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #000;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.45;
+}
+:global(html):has(.page) {
+  background: #000;
+  scrollbar-gutter: auto;
+}
+.page button {
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+.page :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.page p,
+.page h1,
+.page h2 {
+  margin: 0;
+}
+
+/* What it says */
+.say {
+  padding: 26px var(--pad) 20px;
+}
+.page h1 {
+  min-height: 2.2em;
+  font-size: clamp(29px, 4.1vw, 60px);
+  font-weight: 650;
+  font-stretch: 112%;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+}
+.page h1 span {
+  display: block;
+}
+.page h1 b {
+  color: var(--lit);
+  font-weight: inherit;
+}
+.page .sub {
+  min-height: 1.45em;
+  margin-top: 10px;
+  color: var(--quiet);
+}
+.page .beyond {
+  color: #fff;
+}
+.page .key {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* The road */
+.scene {
+  position: relative;
+  flex: 1 1 230px;
+  min-height: 0;
+  overflow: hidden;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.page .poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  background: rgb(0 0 0 / 0.42);
+  font-size: 20px;
+  font-weight: 650;
+}
+.page .poster:focus-visible {
+  outline-offset: -6px;
+}
+.poster i {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--red);
+  transition: transform 0.18s;
+}
+.poster:hover i {
+  transform: scale(1.07);
+}
+.poster svg {
+  width: 46px;
+  height: 46px;
+  margin-left: 7px;
+}
+.poster span {
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #000;
+}
+
+/* Play button and years */
+.skip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -14px;
+  padding: 4px var(--pad) 0;
+}
+.page .skip button {
+  padding: 8px 0;
+  color: var(--quiet);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page .skip button:hover {
+  color: #fff;
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px var(--pad) 0;
+}
+.page .toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.page .toggle:hover,
+.page .close:hover {
+  background: #e00000;
+}
+.toggle svg {
+  width: 24px;
+  height: 24px;
+}
+.time {
+  --p: 0;
+  position: relative;
+  flex: 1;
+  height: 62px;
+}
+.time input[type="range"] {
+  position: absolute;
+  inset: 0 -14px;
+  width: calc(100% + 28px);
+  height: 44px;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.bar,
+.bar::before {
+  position: absolute;
+  top: 19px;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.bar::before {
+  content: "";
+  top: 0;
+  width: calc(var(--p) * 100%);
+  background: var(--red);
+}
+.knob {
+  position: absolute;
+  top: 12px;
+  left: calc(var(--p) * 100%);
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: #fff;
+}
+.bar,
+.knob {
+  pointer-events: none;
+}
+.time input:focus-visible ~ .knob {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.year {
+  position: absolute;
+  top: 36px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.from {
+  left: 0;
+}
+.to {
+  right: 0;
+}
+.hide {
+  opacity: 0;
+}
+.now {
+  left: calc(var(--p) * 100%);
+  color: #fff;
+  font-weight: 650;
+  transform: translateX(calc(var(--p) * -100%));
+}
+
+/* The two sliders */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 0.6s;
+}
+.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+.inner {
+  min-height: 0;
+  padding: 0 var(--pad);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+}
+.page h2 {
+  font-size: 20px;
+  font-weight: 650;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+.page .link {
+  padding: 10px 0;
+  color: #fff;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 56px;
+}
+.sliders label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.sliders output {
+  font-weight: 650;
+}
+.sliders input[type="range"] {
+  --f: 0%;
+  --fill: linear-gradient(90deg, var(--red) var(--f), var(--track) var(--f));
+  grid-column: 1 / -1;
+  height: 38px;
+  background: none;
+  appearance: none;
+  touch-action: pan-y;
+}
+.sliders input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+}
+.sliders input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+.sliders input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+}
+.sliders input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.page .sliders input:focus-visible {
+  outline: none;
+}
+.sliders input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.sliders input:focus-visible::-moz-range-thumb {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Small print and the answer to "How sure is this?" */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 4px var(--pad) 12px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.footer a {
+  display: inline-block;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer a:hover {
+  color: #fff;
+}
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 26px 28px 22px;
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+.page .dialog p {
+  margin-top: 14px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.page .close {
+  margin-top: 12px;
+  padding: 11px 26px;
+  border-radius: 24px;
+  background: var(--red);
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .page {
+    font-size: 16px;
+  }
+  .say {
+    padding: 20px var(--pad) 14px;
+  }
+  .page h1 {
+    min-height: 3.3em;
+    font-size: min(6.6vw, 40px);
+    font-stretch: 100%;
+  }
+  .page h1 span {
+    display: inline;
+  }
+  .page .sub {
+    min-height: 2.9em;
+    margin-top: 8px;
+  }
+  .player {
+    gap: 22px;
+  }
+  .head {
+    justify-content: space-between;
+  }
+  .page h2 {
+    font-size: 19px;
+  }
+  .sliders {
+    grid-template-columns: 1fr;
+  }
+  .footer {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .page .sub {
+    min-height: 4.35em;
+  }
+}
+@media (max-height: 740px) {
+  .say {
+    padding: 14px var(--pad) 6px;
+  }
+  .scene {
+    flex-basis: 190px;
+  }
+  .player {
+    padding-top: 4px;
+  }
+}
+@media (max-height: 740px) and (min-width: 701px) {
+  .page h1 {
+    font-size: clamp(29px, 3.5vw, 46px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .poster i {
+    transition: none;
+  }
+}

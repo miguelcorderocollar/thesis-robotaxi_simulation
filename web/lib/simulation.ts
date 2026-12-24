@@ -17,37 +17,18 @@ import type {
   SimulationResult,
 } from "./types";
 
-type Matrix = Float64Array[];
+/** One value per simulated draw. */
+type Draws = Float64Array;
 type ProgressCallback = (value: number, label: string) => void;
 type Co2Region = "USA" | "Europe" | "China";
 
-function createMatrix(rows: number, columns: number): Matrix {
-  return Array.from({ length: rows }, () => new Float64Array(columns));
-}
-
-function addMatrices(...matrices: Matrix[]): Matrix {
-  if (matrices.length === 0) return [];
-  const result = createMatrix(matrices[0].length, matrices[0][0].length);
-  for (const matrix of matrices) {
-    for (let simulation = 0; simulation < matrix.length; simulation += 1) {
-      for (let year = 0; year < matrix[simulation].length; year += 1) {
-        result[simulation][year] += matrix[simulation][year];
-      }
-    }
-  }
-  return result;
-}
-
-function scaledMatrix(matrix: Matrix, scalar: number): Matrix {
-  return matrix.map((row) => Float64Array.from(row, (value) => value * scalar));
-}
+const DAY_MS = 86_400_000;
 
 function createSeededRandom(seed: number): () => number {
-  let state = seed >>> 0;
+  let state = seed | 0;
   return () => {
-    state += 0x6d2b79f5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
@@ -68,35 +49,26 @@ function normalCdf(value: number): number {
   return 0.5 * (1 + sign * polynomial);
 }
 
+function inverseNormalTail(q: number): number {
+  const numerator = ((((-0.00778489400243029 * q - 0.322396458041136) * q - 2.40075827716184) * q - 2.54973253934373) * q + 4.37466414146497) * q + 2.93816398269878;
+  const denominator = (((0.00778469570904146 * q + 0.32246712907004) * q + 2.445134137143) * q + 3.75440866190742) * q + 1;
+  return numerator / denominator;
+}
+
 // Acklam's rational approximation avoids rejection loops in the browser.
 function inverseNormalCdf(probability: number): number {
   const p = Math.min(1 - 1e-12, Math.max(1e-12, probability));
   const low = 0.02425;
-  const high = 1 - low;
-  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
-  const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
-  const c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
-  const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
-  if (p < low) {
-    const q = Math.sqrt(-2 * Math.log(p));
-    const numerator = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]);
-    const denominator = ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-    return numerator / denominator;
-  }
-  if (p > high) {
-    const q = Math.sqrt(-2 * Math.log(1 - p));
-    const numerator = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]);
-    const denominator = ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-    return -numerator / denominator;
-  }
+  if (p < low) return inverseNormalTail(Math.sqrt(-2 * Math.log(p)));
+  if (p > 1 - low) return -inverseNormalTail(Math.sqrt(-2 * Math.log(1 - p)));
   const q = p - 0.5;
   const r = q * q;
-  const numerator = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q;
-  const denominator = (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  const numerator = (((((-39.6968302866538 * r + 220.946098424521) * r - 275.928510446969) * r + 138.357751867269) * r - 30.6647980661472) * r + 2.50662827745924) * q;
+  const denominator = ((((-54.4760987982241 * r + 161.585836858041) * r - 155.698979859887) * r + 66.8013118877197) * r - 13.2806815528857) * r + 1;
   return numerator / denominator;
 }
 
-export function sampleTruncatedNormal(range: DistributionRange, count: number, random: () => number): Float64Array {
+export function sampleTruncatedNormal(range: DistributionRange, count: number, random: () => number): Draws {
   const mean = (range.bear + range.bull) / 2;
   let sigma = Math.abs(range.bull - mean);
   if (sigma < 1e-10) sigma = Math.abs(range.max - range.min) / 4;
@@ -118,44 +90,84 @@ function rangeAround(value: number): DistributionRange {
   return { min: value * 0.8, bear: value * 0.9, bull: value * 1.1, max: value * 1.2 };
 }
 
-function quantile(values: Float64Array | number[], probability: number): number {
-  const sorted = Array.from(values).sort((left, right) => left - right);
-  if (sorted.length === 0) return 0;
-  const position = (sorted.length - 1) * probability;
-  const lower = Math.floor(position);
-  const upper = Math.ceil(position);
-  if (lower === upper) return sorted[lower];
-  return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
-}
-
-function summarize(matrix: Matrix): ScenarioSeries {
-  if (matrix.length === 0) return { average: [], p25: [], p75: [] };
-  const columns = matrix[0].length;
-  const average = new Array<number>(columns).fill(0);
-  const p25 = new Array<number>(columns).fill(0);
-  const p75 = new Array<number>(columns).fill(0);
-  for (let column = 0; column < columns; column += 1) {
-    const values = new Float64Array(matrix.length);
-    for (let row = 0; row < matrix.length; row += 1) {
-      values[row] = matrix[row][column];
-      average[column] += values[row];
+/**
+ * Reorders `values` from `left` onwards so that `values[rank]` is what a full
+ * sort would put there, with nothing larger before it or smaller after it.
+ */
+function selectRank(values: Draws, rank: number, left: number): void {
+  let right = values.length - 1;
+  while (left < right) {
+    const first = values[left];
+    const middle = values[(left + right) >> 1];
+    const last = values[right];
+    const pivot = Math.max(Math.min(first, middle), Math.min(Math.max(first, middle), last));
+    let i = left;
+    let j = right;
+    while (i <= j) {
+      while (values[i] < pivot) i += 1;
+      while (values[j] > pivot) j -= 1;
+      if (i <= j) {
+        const swapped = values[i];
+        values[i] = values[j];
+        values[j] = swapped;
+        i += 1;
+        j -= 1;
+      }
     }
-    average[column] /= matrix.length;
-    p25[column] = quantile(values, 0.25);
-    p75[column] = quantile(values, 0.75);
+    if (rank <= j) right = j;
+    else if (rank >= i) left = i;
+    else return;
   }
-  return { average, p25, p75 };
 }
 
-function summarizeRegions(matrices: Record<Region, Matrix>): Record<string, ScenarioSeries> {
-  return Object.fromEntries(REGIONS.map((region) => [region, summarize(matrices[region])])) as Record<string, ScenarioSeries>;
+/** Linear-interpolated quantile. Reorders `values`, already partitioned at `left`. */
+function selectQuantile(values: Draws, probability: number, left = 0): number {
+  const position = (values.length - 1) * probability;
+  const lower = Math.floor(position);
+  selectRank(values, lower, left);
+  if (lower === position) return values[lower];
+  let next = values[lower + 1];
+  for (let index = lower + 2; index < values.length; index += 1) {
+    if (values[index] < next) next = values[index];
+  }
+  return values[lower] + (next - values[lower]) * (position - lower);
 }
 
-function constantSeries(values: Float64Array, years: number[]): ScenarioSeries {
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const p25 = quantile(values, 0.25);
-  const p75 = quantile(values, 0.75);
-  return { average: years.map(() => average), p25: years.map(() => p25), p75: years.map(() => p75) };
+/** Collects the mean and quartiles of one year of draws at a time. */
+function createSummarizer(count: number): (draws: Draws, series: ScenarioSeries) => void {
+  const scratch = new Float64Array(count);
+  const firstQuartile = Math.floor((count - 1) * 0.25);
+  return (draws, series) => {
+    let sum = 0;
+    for (let draw = 0; draw < count; draw += 1) {
+      scratch[draw] = draws[draw];
+      sum += draws[draw];
+    }
+    series.average.push(sum / count);
+    series.p25.push(selectQuantile(scratch, 0.25));
+    series.p75.push(selectQuantile(scratch, 0.75, firstQuartile));
+  };
+}
+
+function emptySeries(): ScenarioSeries {
+  return { average: [], p25: [], p75: [] };
+}
+
+/** Mean and quartiles scale with the draws; a negative factor swaps the quartiles. */
+function scaleSeries(series: ScenarioSeries, factor: number | ((year: number) => number)): ScenarioSeries {
+  const scale = typeof factor === "number" ? () => factor : factor;
+  const result = emptySeries();
+  series.average.forEach((average, year) => {
+    const by = scale(year);
+    result.average.push(average * by);
+    result.p25.push((by < 0 ? series.p75[year] : series.p25[year]) * by);
+    result.p75.push((by < 0 ? series.p25[year] : series.p75[year]) * by);
+  });
+  return result;
+}
+
+function byRegion<T>(build: (region: Region) => T): Record<Region, T> {
+  return Object.fromEntries(REGIONS.map((region) => [region, build(region)])) as Record<Region, T>;
 }
 
 function parseNotebookDate(value: string): number {
@@ -180,35 +192,22 @@ function parseNotebookDate(value: string): number {
   return timestamp;
 }
 
-function dayOfYear(timestamp: number): number {
-  const date = new Date(timestamp);
-  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
-  return Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / 86400000) + 1;
-}
-
-function deploymentAvailability(config: SimulationConfig, years: number[], random: () => number): Record<Region, Matrix> {
-  const result = {} as Record<Region, Matrix>;
-  for (const region of REGIONS) {
-    const range = config.deploymentDates[region];
-    const sampledDates = sampleTruncatedNormal(
-      { min: parseNotebookDate(range.min), bear: parseNotebookDate(range.bear), bull: parseNotebookDate(range.bull), max: parseNotebookDate(range.max) },
-      config.numSimulations,
-      random,
-    );
-    const availability = createMatrix(config.numSimulations, years.length);
-    for (let simulation = 0; simulation < config.numSimulations; simulation += 1) {
-      const date = new Date(sampledDates[simulation]);
-      const initialYear = date.getUTCFullYear();
-      const firstYearAvailability = (365 - dayOfYear(sampledDates[simulation])) / 365;
-      for (let year = 0; year < years.length; year += 1) {
-        if (years[year] < initialYear) availability[simulation][year] = 0;
-        else if (years[year] === initialYear) availability[simulation][year] = firstYearAvailability;
-        else availability[simulation][year] = 1;
-      }
-    }
-    result[region] = availability;
+/** The launch year of every draw, and the share of that year left after launch. */
+function sampleDeployment(range: DeploymentRange, count: number, random: () => number): { year: Draws; firstYearShare: Draws } {
+  const dates = sampleTruncatedNormal(
+    { min: parseNotebookDate(range.min), bear: parseNotebookDate(range.bear), bull: parseNotebookDate(range.bull), max: parseNotebookDate(range.max) },
+    count,
+    random,
+  );
+  const year = new Float64Array(count);
+  const firstYearShare = new Float64Array(count);
+  for (let draw = 0; draw < count; draw += 1) {
+    const date = new Date(dates[draw]);
+    year[draw] = date.getUTCFullYear();
+    const dayOfYear = Math.floor((date.getTime() - Date.UTC(year[draw], 0, 1)) / DAY_MS) + 1;
+    firstYearShare[draw] = (365 - dayOfYear) / 365;
   }
-  return result;
+  return { year, firstYearShare };
 }
 
 function operatingRange(config: SimulationConfig, key: keyof SimulationConfig["generalInputs"], fallback: number): DistributionRange {
@@ -220,194 +219,194 @@ function forecastUsVmt(year: number): number {
 }
 
 export function runSimulation(config: SimulationConfig, onProgress?: ProgressCallback): SimulationResult {
-  const started = Date.now();
+  const started = performance.now();
   const years = YEARS.filter((year) => year <= config.yearsToSimulate);
-  const yearCount = years.length;
-  const simulations = config.numSimulations;
+  const count = config.numSimulations;
+  const { impact } = config;
   const random = createSeededRandom(config.seed);
-  const progress = (value: number, label: string) => onProgress?.(value, label);
+  const sample = (range: DistributionRange) => sampleTruncatedNormal(range, count, random);
+  const summarize = createSummarizer(count);
 
-  const daysPerWeek = sampleTruncatedNormal(operatingRange(config, "Days/week", config.daysPerWeek), simulations, random);
-  const hoursPerDay = sampleTruncatedNormal(operatingRange(config, "Hours/day", config.hoursPerDay), simulations, random);
-  const milesPerHour = sampleTruncatedNormal(operatingRange(config, "Miles/hour", config.milesPerHour), simulations, random);
-  const occupancy = sampleTruncatedNormal(operatingRange(config, "% ocupacy", config.occupancyPct), simulations, random);
-  const networkParticipation = sampleTruncatedNormal(operatingRange(config, "Network Participation", config.networkParticipation), simulations, random);
-  const prices = sampleTruncatedNormal(operatingRange(config, "Price/Mile", config.pricePerMile), simulations, random);
-  const pricesAsia = sampleTruncatedNormal(operatingRange(config, "Price/Mile Asia", config.pricePerMileAsia), simulations, random);
-  const platformFees = sampleTruncatedNormal(operatingRange(config, "Platform fee", config.platformFee), simulations, random);
-  const costs = sampleTruncatedNormal(operatingRange(config, "Costs/Mile", config.costsPerMile), simulations, random);
-  const lifespan = sampleTruncatedNormal(operatingRange(config, "Car Lifespan", config.carLifespan), simulations, random);
-  const milesPerCar = new Float64Array(simulations);
-  for (let simulation = 0; simulation < simulations; simulation += 1) milesPerCar[simulation] = 52 * daysPerWeek[simulation] * hoursPerDay[simulation] * milesPerHour[simulation] * occupancy[simulation];
-  progress(0.12, "Sampling operating assumptions");
-
-  const growthByYear = createMatrix(simulations, yearCount);
-  for (let year = 0; year < yearCount; year += 1) {
-    const range = config.growthByYear?.[String(years[year])] ?? config.growth ?? GROWTH_BY_YEAR[years[year]] ?? GROWTH_BY_YEAR[2039];
-    const sampled = sampleTruncatedNormal(range, simulations, random);
-    for (let simulation = 0; simulation < simulations; simulation += 1) growthByYear[simulation][year] = sampled[simulation];
-  }
-
-  const regionalDistribution = {} as Record<Region, Matrix>;
-  for (const region of REGIONS) {
-    regionalDistribution[region] = createMatrix(simulations, yearCount);
+  // The order of the samples below fixes which random numbers each input gets,
+  // so changing it changes every seeded result.
+  const daysPerWeek = sample(operatingRange(config, "Days/week", config.daysPerWeek));
+  const hoursPerDay = sample(operatingRange(config, "Hours/day", config.hoursPerDay));
+  const milesPerHour = sample(operatingRange(config, "Miles/hour", config.milesPerHour));
+  const occupancy = sample(operatingRange(config, "% ocupacy", config.occupancyPct));
+  const networkParticipation = sample(operatingRange(config, "Network Participation", config.networkParticipation));
+  const prices = sample(operatingRange(config, "Price/Mile", config.pricePerMile));
+  const pricesAsia = sample(operatingRange(config, "Price/Mile Asia", config.pricePerMileAsia));
+  const platformFees = sample(operatingRange(config, "Platform fee", config.platformFee));
+  const costs = sample(operatingRange(config, "Costs/Mile", config.costsPerMile));
+  const lifespan = sample(operatingRange(config, "Car Lifespan", config.carLifespan));
+  const growth = years.map((year) => sample(config.growthByYear?.[String(year)] ?? config.growth ?? GROWTH_BY_YEAR[year] ?? GROWTH_BY_YEAR[2039]));
+  const shares = byRegion((region) => {
     const range = config.regionalDistribution?.[region] ?? rangeAround(config.regionalShares[region]);
-    for (let year = 0; year < yearCount; year += 1) {
-      const sampled = sampleTruncatedNormal(range, simulations, random);
-      for (let simulation = 0; simulation < simulations; simulation += 1) regionalDistribution[region][simulation][year] = sampled[simulation];
-    }
-  }
-  for (let simulation = 0; simulation < simulations; simulation += 1) {
-    for (let year = 0; year < yearCount; year += 1) {
-      let total = 0;
-      for (const region of REGIONS) total += regionalDistribution[region][simulation][year];
-      for (const region of REGIONS) regionalDistribution[region][simulation][year] /= total;
-    }
-  }
-  progress(0.26, "Sampling production scenarios");
+    return years.map(() => sample(range));
+  });
+  const deployment = byRegion((region) => sampleDeployment(config.deploymentDates[region], count, random));
 
-  const availability = deploymentAvailability(config, years, random);
-  const production = {} as Record<Region, Matrix>;
-  const discontinued = {} as Record<Region, Matrix>;
-  const fleet = {} as Record<Region, Matrix>;
+  onProgress?.(0.26, "Calculating network operations");
+
+  // Regional shares are sampled independently, then normalized to 100%.
+  for (let year = 0; year < years.length; year += 1) {
+    const columns = REGIONS.map((region) => shares[region][year]);
+    for (let draw = 0; draw < count; draw += 1) {
+      let total = 0;
+      for (const column of columns) total += column[draw];
+      for (const column of columns) column[draw] /= total;
+    }
+  }
+
+  const milesPerCar = new Float64Array(count);
+  const ownerRevenue = { nonAsia: new Array<number>(count), asia: new Array<number>(count) };
+  for (let draw = 0; draw < count; draw += 1) {
+    milesPerCar[draw] = 52 * daysPerWeek[draw] * hoursPerDay[draw] * milesPerHour[draw] * occupancy[draw];
+    ownerRevenue.nonAsia[draw] = (prices[draw] * (1 - platformFees[draw]) - costs[draw]) * milesPerCar[draw];
+    ownerRevenue.asia[draw] = (pricesAsia[draw] * (1 - platformFees[draw]) - costs[draw]) * milesPerCar[draw];
+  }
+
+  const yearlyDraws = () => years.map(() => new Float64Array(count));
+  const totals = {
+    fleet: yearlyDraws(),
+    production: yearlyDraws(),
+    discontinued: yearlyDraws(),
+    robotaxiMiles: yearlyDraws(),
+    revenue: yearlyDraws(),
+    co2Saved: yearlyDraws(),
+    hoursSaved: yearlyDraws(),
+    extraGdp: yearlyDraws(),
+  };
+  const regionalFleet = byRegion(emptySeries);
+  const regionalMiles = byRegion(emptySeries);
+  const regionalRevenue = byRegion(emptySeries);
+  const regionalHoursSaved = byRegion(emptySeries);
+  const co2PerMile = byRegion((region) => {
+    const intensity = impact.co2PerMile[region as Co2Region];
+    return intensity ? (intensity.ice - intensity.ev) / 1_000_000 : 0;
+  });
+  const displacementYear = Math.max(0, Math.min(years.length - 1, 2030 - 2022));
+  const displacementCoefficient = new Array<number>(count).fill(0);
+
+  // One region and one year at a time, so the buffers stay small and are reused.
+  const production = yearlyDraws();
+  const fleet = new Float64Array(count);
+  const miles = new Float64Array(count);
+  const revenue = new Float64Array(count);
+  const hours = new Float64Array(count);
   for (const region of REGIONS) {
-    production[region] = createMatrix(simulations, yearCount);
-    discontinued[region] = createMatrix(simulations, yearCount);
-    fleet[region] = createMatrix(simulations, yearCount);
-    for (let simulation = 0; simulation < simulations; simulation += 1) {
-      const lifespanInteger = Math.floor(lifespan[simulation]);
-      const lifespanFraction = lifespan[simulation] % 1;
-      for (let year = 0; year < yearCount; year += 1) {
-        const currentYear = years[year];
-        const currentDistribution = regionalDistribution[region][simulation][year];
-        if (currentYear === 2022) {
-          production[region][simulation][year] = PRODUCTION_2021_TOTAL * (1 + growthByYear[simulation][year]) * currentDistribution;
-          fleet[region][simulation][year] = HISTORICAL_PRODUCTION[region] + production[region][simulation][year];
+    const fares = region === "China" || region === "APAC excl China" ? pricesAsia : prices;
+    const co2Factor = co2PerMile[region];
+    const productivity = impact.productivityPerHour[region] ?? 0;
+    const launch = deployment[region];
+    fleet.fill(HISTORICAL_PRODUCTION[region]);
+    for (let year = 0; year < years.length; year += 1) {
+      const calendarYear = years[year];
+      const share = shares[region][year];
+      const yearGrowth = growth[year];
+      const produced = production[year];
+      const previousProduced = production[year - 1];
+      const previousShare = shares[region][year - 1];
+      const totalFleet = totals.fleet[year];
+      const totalProduction = totals.production[year];
+      const totalDiscontinued = totals.discontinued[year];
+      const totalMiles = totals.robotaxiMiles[year];
+      const totalRevenue = totals.revenue[year];
+      const totalCo2 = totals.co2Saved[year];
+      const totalHours = totals.hoursSaved[year];
+      const totalGdp = totals.extraGdp[year];
+      for (let draw = 0; draw < count; draw += 1) {
+        let retired = 0;
+        if (year === 0) {
+          produced[draw] = PRODUCTION_2021_TOTAL * (1 + yearGrowth[draw]) * share[draw];
         } else {
-          const previousDistribution = regionalDistribution[region][simulation][year - 1];
-          production[region][simulation][year] = (production[region][simulation][year - 1] / previousDistribution) * (1 + growthByYear[simulation][year]) * currentDistribution;
-          const productionYear = currentYear - lifespanInteger;
-          const previousProductionYear = productionYear - 1;
-          let retired = 0;
-          if (productionYear >= 2022 && productionYear <= config.yearsToSimulate) retired += production[region][simulation][productionYear - 2022] * (1 - lifespanFraction);
-          if (previousProductionYear >= 2022 && previousProductionYear <= config.yearsToSimulate) retired += production[region][simulation][previousProductionYear - 2022] * lifespanFraction;
-          discontinued[region][simulation][year] = retired;
-          fleet[region][simulation][year] = fleet[region][simulation][year - 1] + production[region][simulation][year] - retired;
+          // Production is tracked for the whole company, then split by region.
+          produced[draw] = (previousProduced[draw] / previousShare[draw]) * (1 + yearGrowth[draw]) * share[draw];
+          // A fractional lifespan retires cars from two neighbouring model years.
+          const fraction = lifespan[draw] % 1;
+          const retiring = year - Math.floor(lifespan[draw]);
+          if (retiring >= 0 && retiring <= year) retired += production[retiring][draw] * (1 - fraction);
+          if (retiring >= 1 && retiring <= year + 1) retired += production[retiring - 1][draw] * fraction;
+        }
+        fleet[draw] = fleet[draw] + produced[draw] - retired;
+
+        const launchYear = launch.year[draw];
+        const availability = calendarYear < launchYear ? 0 : calendarYear === launchYear ? launch.firstYearShare[draw] : 1;
+        miles[draw] = fleet[draw] * milesPerCar[draw] * networkParticipation[draw] * availability;
+        revenue[draw] = miles[draw] * fares[draw] * platformFees[draw];
+        hours[draw] = miles[draw] / milesPerHour[draw];
+
+        totalFleet[draw] += fleet[draw];
+        totalProduction[draw] += produced[draw];
+        totalDiscontinued[draw] += retired;
+        totalMiles[draw] += miles[draw];
+        totalRevenue[draw] += revenue[draw];
+        totalCo2[draw] += miles[draw] * co2Factor;
+        totalHours[draw] += hours[draw];
+        totalGdp[draw] += hours[draw] * productivity;
+      }
+      summarize(fleet, regionalFleet[region]);
+      summarize(miles, regionalMiles[region]);
+      summarize(revenue, regionalRevenue[region]);
+      summarize(hours, regionalHoursSaved[region]);
+      if (region === "USA" && year === displacementYear) {
+        for (let draw = 0; draw < count; draw += 1) {
+          const networkCars = fleet[draw] * networkParticipation[draw];
+          if (networkCars !== 0) displacementCoefficient[draw] = miles[draw] / impact.avgMilesCar / networkCars;
         }
       }
     }
   }
-  progress(0.49, "Building the fleet timeline");
 
-  const robotaxiMilesByRegion = {} as Record<Region, Matrix>;
-  const revenueByRegion = {} as Record<Region, Matrix>;
-  const hoursByRegion = {} as Record<Region, Matrix>;
-  for (const region of REGIONS) {
-    robotaxiMilesByRegion[region] = createMatrix(simulations, yearCount);
-    revenueByRegion[region] = createMatrix(simulations, yearCount);
-    hoursByRegion[region] = createMatrix(simulations, yearCount);
-    for (let simulation = 0; simulation < simulations; simulation += 1) {
-      for (let year = 0; year < yearCount; year += 1) {
-        const miles = fleet[region][simulation][year] * milesPerCar[simulation] * networkParticipation[simulation] * availability[region][simulation][year];
-        robotaxiMilesByRegion[region][simulation][year] = miles;
-        const price = region === "China" || region === "APAC excl China" ? pricesAsia[simulation] : prices[simulation];
-        revenueByRegion[region][simulation][year] = miles * price * platformFees[simulation];
-        hoursByRegion[region][simulation][year] = miles / milesPerHour[simulation];
-      }
-    }
-  }
-  const robotaxiMiles = addMatrices(...REGIONS.map((region) => robotaxiMilesByRegion[region]));
-  const revenue = addMatrices(...REGIONS.map((region) => revenueByRegion[region]));
-  const hoursSaved = addMatrices(...REGIONS.map((region) => hoursByRegion[region]));
-  progress(0.68, "Calculating network operations");
+  onProgress?.(0.9, "Summarizing uncertainty bands");
 
-  const co2ByRegion = {} as Record<Region, Matrix>;
-  const co2PercentageByRegion = {} as Record<Region, Matrix>;
-  for (const region of REGIONS) {
-    co2ByRegion[region] = createMatrix(simulations, yearCount);
-    co2PercentageByRegion[region] = createMatrix(simulations, yearCount);
-    if (!(region in config.impact.co2PerMile)) continue;
-    const regionKey = region as Co2Region;
-    const factor = (config.impact.co2PerMile[regionKey].ice - config.impact.co2PerMile[regionKey].ev) / 1_000_000;
-    for (let simulation = 0; simulation < simulations; simulation += 1) {
-      for (let year = 0; year < yearCount; year += 1) {
-        const saved = robotaxiMilesByRegion[region][simulation][year] * factor;
-        co2ByRegion[region][simulation][year] = saved;
-        co2PercentageByRegion[region][simulation][year] = saved / config.impact.co2Produced[regionKey];
-      }
-    }
-  }
-  const co2Saved = addMatrices(...REGIONS.map((region) => co2ByRegion[region]));
-  const carsDisplaced = scaledMatrix(robotaxiMilesByRegion.USA, 1 / config.impact.avgMilesCar);
-  const yearsSaved = scaledMatrix(hoursSaved, 1 / config.impact.hoursInYear);
-  const extraGdpByRegion = {} as Record<Region, Matrix>;
-  const extraGdpPercentageByRegion = {} as Record<Region, Matrix>;
-  const pollutionSavings = scaledMatrix(
-    robotaxiMilesByRegion.USA,
-    (config.impact.alaCostPerGallon / config.impact.usaMpg) *
-      (config.impact.co2PerMile.USA.ice - config.impact.co2PerMile.USA.ev) /
-      config.impact.co2PerMile.USA.ice,
-  );
-  for (const region of REGIONS) {
-    const productivity = config.impact.productivityPerHour[region] ?? 0;
-    const gdp = config.impact.gdpByRegion[region] ?? 0;
-    extraGdpByRegion[region] = scaledMatrix(hoursByRegion[region], productivity);
-    extraGdpPercentageByRegion[region] = gdp === 0 ? createMatrix(simulations, yearCount) : scaledMatrix(extraGdpByRegion[region], 1 / gdp);
-  }
-  const extraGdp = addMatrices(...REGIONS.map((region) => extraGdpByRegion[region]));
-
-  const ownerRevenue = { nonAsia: new Float64Array(simulations), asia: new Float64Array(simulations) };
-  for (let simulation = 0; simulation < simulations; simulation += 1) {
-    ownerRevenue.nonAsia[simulation] = (prices[simulation] * (1 - platformFees[simulation]) - costs[simulation]) * milesPerCar[simulation];
-    ownerRevenue.asia[simulation] = (pricesAsia[simulation] * (1 - platformFees[simulation]) - costs[simulation]) * milesPerCar[simulation];
-  }
-  const targetYearIndex = Math.max(0, Math.min(yearCount - 1, 2030 - 2022));
-  const displacementCoefficient = new Float64Array(simulations);
-  for (let simulation = 0; simulation < simulations; simulation += 1) {
-    const networkCars = fleet.USA[simulation][targetYearIndex] * networkParticipation[simulation];
-    displacementCoefficient[simulation] = networkCars === 0 ? 0 : carsDisplaced[simulation][targetYearIndex] / networkCars;
-  }
-
-  let usPercentageVmt: Matrix | null = null;
-  if (config.vmt?.enabled) {
-    usPercentageVmt = createMatrix(simulations, yearCount);
-    for (let simulation = 0; simulation < simulations; simulation += 1) {
-      for (let year = 0; year < yearCount; year += 1) usPercentageVmt[simulation][year] = robotaxiMilesByRegion.USA[simulation][year] / forecastUsVmt(years[year]) / 1_000_000;
-    }
-  }
-  progress(0.9, "Summarizing uncertainty bands");
-
-  const regionalYearsSaved = Object.fromEntries(REGIONS.map((region) => [region, scaledMatrix(hoursByRegion[region], 1 / config.impact.hoursInYear)])) as Record<Region, Matrix>;
+  const summarizeYears = (columns: Draws[]): ScenarioSeries => {
+    const series = emptySeries();
+    for (const column of columns) summarize(column, series);
+    return series;
+  };
+  const operatingIntensity = summarizeYears([milesPerCar]);
+  const hoursSaved = summarizeYears(totals.hoursSaved);
+  const regionalCo2Saved = byRegion((region) => scaleSeries(regionalMiles[region], co2PerMile[region]));
+  const regionalExtraGdp = byRegion((region) => scaleSeries(regionalHoursSaved[region], impact.productivityPerHour[region] ?? 0));
+  const usCo2 = impact.co2PerMile.USA;
   return {
     years,
-    sampleSize: simulations,
+    sampleSize: count,
     seed: config.seed,
-    runtimeMs: Date.now() - started,
-    milesPerCar: constantSeries(milesPerCar, years),
-    fleet: summarize(addMatrices(...REGIONS.map((region) => fleet[region]))),
-    production: summarize(addMatrices(...REGIONS.map((region) => production[region]))),
-    discontinued: summarize(addMatrices(...REGIONS.map((region) => discontinued[region]))),
-    robotaxiMiles: summarize(robotaxiMiles),
-    revenue: summarize(revenue),
-    co2Saved: summarize(co2Saved),
-    carsDisplaced: summarize(carsDisplaced),
-    hoursSaved: summarize(hoursSaved),
-    extraGdp: summarize(extraGdp),
-    regionalFleet: summarizeRegions(fleet),
-    regionalMiles: summarizeRegions(robotaxiMilesByRegion),
-    regionalRevenue: summarizeRegions(revenueByRegion),
-    regionalCo2Saved: summarizeRegions(co2ByRegion),
-    regionalCo2SavedPercentage: summarizeRegions(co2PercentageByRegion),
-    pollutionSavings: summarize(pollutionSavings),
-    yearsSaved: summarize(yearsSaved),
-    regionalHoursSaved: summarizeRegions(hoursByRegion),
-    regionalYearsSaved: summarizeRegions(regionalYearsSaved),
-    regionalExtraGdp: summarizeRegions(extraGdpByRegion),
-    regionalExtraGdpPercentage: summarizeRegions(extraGdpPercentageByRegion),
-    ownerRevenue: { nonAsia: Array.from(ownerRevenue.nonAsia), asia: Array.from(ownerRevenue.asia) },
-    displacementCoefficient: Array.from(displacementCoefficient),
-    usPercentageVmt: usPercentageVmt ? summarize(usPercentageVmt) : null,
+    milesPerCar: {
+      average: years.map(() => operatingIntensity.average[0]),
+      p25: years.map(() => operatingIntensity.p25[0]),
+      p75: years.map(() => operatingIntensity.p75[0]),
+    },
+    fleet: summarizeYears(totals.fleet),
+    production: summarizeYears(totals.production),
+    discontinued: summarizeYears(totals.discontinued),
+    robotaxiMiles: summarizeYears(totals.robotaxiMiles),
+    revenue: summarizeYears(totals.revenue),
+    co2Saved: summarizeYears(totals.co2Saved),
+    carsDisplaced: scaleSeries(regionalMiles.USA, 1 / impact.avgMilesCar),
+    hoursSaved,
+    extraGdp: summarizeYears(totals.extraGdp),
+    regionalFleet,
+    regionalMiles,
+    regionalRevenue,
+    regionalCo2Saved,
+    regionalCo2SavedPercentage: byRegion((region) => scaleSeries(regionalCo2Saved[region], 1 / (impact.co2Produced[region as Co2Region] ?? 1))),
+    pollutionSavings: scaleSeries(regionalMiles.USA, ((impact.alaCostPerGallon / impact.usaMpg) * (usCo2.ice - usCo2.ev)) / usCo2.ice),
+    yearsSaved: scaleSeries(hoursSaved, 1 / impact.hoursInYear),
+    regionalHoursSaved,
+    regionalYearsSaved: byRegion((region) => scaleSeries(regionalHoursSaved[region], 1 / impact.hoursInYear)),
+    regionalExtraGdp,
+    regionalExtraGdpPercentage: byRegion((region) => {
+      const gdp = impact.gdpByRegion[region] ?? 0;
+      return scaleSeries(regionalExtraGdp[region], gdp === 0 ? 0 : 1 / gdp);
+    }),
+    ownerRevenue,
+    displacementCoefficient,
+    usPercentageVmt: config.vmt?.enabled ? scaleSeries(regionalMiles.USA, (year) => 1 / forecastUsVmt(years[year]) / 1_000_000) : null,
     regionShares: config.regionalShares,
+    runtimeMs: performance.now() - started,
   };
 }
 
