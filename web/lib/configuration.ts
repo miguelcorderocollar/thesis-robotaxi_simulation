@@ -1,4 +1,10 @@
-import { DEFAULT_CONFIG, PRESETS, REGIONS } from "./data";
+import {
+  DEFAULT_CONFIG,
+  PRESETS,
+  REGIONS,
+  THESIS_CONFIG,
+  UPDATED_CONFIG,
+} from "./data";
 import { validateConfig } from "./simulation";
 import type {
   DeploymentRange,
@@ -9,12 +15,17 @@ import type {
   SimulationConfig,
 } from "./types";
 
-export type ScenarioPreset = "base" | "conservative" | "aggressive";
+/** "base" is the 2021 thesis; conservative and aggressive vary it. */
+export type ScenarioPreset = "updated" | "base" | "conservative" | "aggressive";
+
+/** The starting point that matches DEFAULT_CONFIG. */
+export const DEFAULT_PRESET: ScenarioPreset =
+  DEFAULT_CONFIG === THESIS_CONFIG ? "base" : "updated";
 
 const RANGE_FIELDS = ["min", "bear", "bull", "max"] as const;
 const DATE_FIELDS = ["min", "bear", "bull", "max"] as const;
 const GENERAL_INPUT_KEYS = Object.keys(
-  DEFAULT_CONFIG.generalInputs,
+  THESIS_CONFIG.generalInputs,
 ) as GeneralInputKey[];
 const CONFIG_KEYS = new Set([
   "yearsToSimulate",
@@ -357,7 +368,8 @@ function syncScalarAliases(config: SimulationConfig): SimulationConfig {
 }
 
 export function createScenario(preset: ScenarioPreset): SimulationConfig {
-  const config = cloneConfig(DEFAULT_CONFIG);
+  if (preset === "updated") return cloneConfig(UPDATED_CONFIG);
+  const config = cloneConfig(THESIS_CONFIG);
   if (preset !== "base") {
     const scenario = PRESETS[preset];
     config.generalInputs["Network Participation"] = {
@@ -414,7 +426,9 @@ export function parseConfiguration(json: string): SimulationConfig {
 
   const errors: string[] = [];
   addUnknownFieldErrors(parsed, CONFIG_KEYS, "configuration", errors);
-  const config = cloneConfig(DEFAULT_CONFIG);
+  // Files saved before the updated prediction may be partial, so gaps still
+  // fill from the thesis and those files keep giving the same result.
+  const config = cloneConfig(THESIS_CONFIG);
   const numericKeys = Object.keys(config).filter(
     (key) => typeof config[key as keyof SimulationConfig] === "number",
   ) as (keyof SimulationConfig)[];
@@ -474,12 +488,19 @@ export function parseConfiguration(json: string): SimulationConfig {
     if (!isRecord(value)) {
       errors.push("vmt must be an object.");
     } else {
-      addUnknownFieldErrors(value, ["enabled", "arimaOrder"], "vmt", errors);
+      addUnknownFieldErrors(value, ["enabled", "arimaOrder", "milesTable"], "vmt", errors);
       if (hasOwn(value, "enabled")) {
         if (typeof value.enabled !== "boolean") {
           errors.push("vmt.enabled must be a boolean.");
         } else {
           config.vmt.enabled = value.enabled;
+        }
+      }
+      if (hasOwn(value, "milesTable")) {
+        if (value.milesTable !== "2026") {
+          errors.push('vmt.milesTable must be "2026" or left out.');
+        } else {
+          config.vmt.milesTable = value.milesTable;
         }
       }
       if (hasOwn(value, "arimaOrder")) {

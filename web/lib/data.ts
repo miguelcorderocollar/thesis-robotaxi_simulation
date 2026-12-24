@@ -6,6 +6,14 @@ import type {
   Region,
   SimulationConfig,
 } from "./types";
+import {
+  UPDATED_DEPLOYMENT_DATES,
+  UPDATED_GROWTH_AFTER_2039,
+  UPDATED_GROWTH_BY_YEAR,
+  UPDATED_IMPACT_CONFIG,
+  UPDATED_INPUT_RANGES,
+  UPDATED_REGIONAL_DISTRIBUTION,
+} from "./updated-prediction";
 
 export { REGIONS } from "./types";
 
@@ -175,7 +183,8 @@ export const IMPACT_CONFIG: ImpactConfig = {
   },
 };
 
-export const DEFAULT_CONFIG: SimulationConfig = {
+/** The 2021 thesis settings. Published work: never change these numbers. */
+export const THESIS_CONFIG: SimulationConfig = {
   yearsToSimulate: 2039,
   numSimulations: 5000,
   seed: 20300907,
@@ -214,6 +223,43 @@ export const DEFAULT_CONFIG: SimulationConfig = {
   vmt: { enabled: true, arimaOrder: [1, 1, 1] },
 };
 
+const updatedShareTotal = Object.values(UPDATED_REGIONAL_DISTRIBUTION).reduce(
+  (sum, range) => sum + range.bear,
+  0,
+);
+
+/** The December 2026 prediction. Every difference is explained in PREDICTION_CHANGES. */
+export const UPDATED_CONFIG: SimulationConfig = {
+  ...THESIS_CONFIG,
+  daysPerWeek: UPDATED_INPUT_RANGES["Days/week"].bear,
+  hoursPerDay: UPDATED_INPUT_RANGES["Hours/day"].bear,
+  milesPerHour: UPDATED_INPUT_RANGES["Miles/hour"].bear,
+  occupancyPct: UPDATED_INPUT_RANGES["% ocupacy"].bear,
+  networkParticipation: UPDATED_INPUT_RANGES["Network Participation"].bear,
+  carLifespan: UPDATED_INPUT_RANGES["Car Lifespan"].bear,
+  pricePerMile: UPDATED_INPUT_RANGES["Price/Mile"].bear,
+  pricePerMileAsia: UPDATED_INPUT_RANGES["Price/Mile Asia"].bear,
+  platformFee: UPDATED_INPUT_RANGES["Platform fee"].bear,
+  costsPerMile: UPDATED_INPUT_RANGES["Costs/Mile"].bear,
+  growth: UPDATED_GROWTH_AFTER_2039,
+  generalInputs: UPDATED_INPUT_RANGES,
+  growthByYear: UPDATED_GROWTH_BY_YEAR,
+  regionalDistribution: UPDATED_REGIONAL_DISTRIBUTION,
+  regionalShares: Object.fromEntries(
+    Object.entries(UPDATED_REGIONAL_DISTRIBUTION).map(([region, range]) => [
+      region,
+      range.bear / updatedShareTotal,
+    ]),
+  ) as Record<Region, number>,
+  deploymentDates: UPDATED_DEPLOYMENT_DATES,
+  impact: UPDATED_IMPACT_CONFIG,
+  vmt: { ...THESIS_CONFIG.vmt, milesTable: "2026" },
+};
+
+/** What the site opens with. To go back to the thesis: `= THESIS_CONFIG`. */
+export const DEFAULT_CONFIG: SimulationConfig = UPDATED_CONFIG;
+
+/** Variations on the thesis settings, not on the updated prediction. */
 export const PRESETS: Record<
   "base" | "conservative" | "aggressive",
   Partial<SimulationConfig>

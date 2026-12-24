@@ -313,6 +313,11 @@ export function InputDashboard({
             </text>
           ))}
         </svg>
+        {growth.some((r) => r.min === r.max) && (
+          <p className="control-note">
+            A dot is a known figure for a year that has already happened.
+          </p>
+        )}
       </section>
       <div className="input-context-grid">
         <section className="input-panel">

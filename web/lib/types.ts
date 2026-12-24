@@ -49,6 +49,8 @@ export interface ImpactConfig {
 export interface VmtConfig {
   enabled: boolean;
   arimaOrder: [number, number, number];
+  /** Which US miles table to divide by. Leave it out for the thesis table. */
+  milesTable?: "2026";
 }
 
 export interface SimulationConfig {
