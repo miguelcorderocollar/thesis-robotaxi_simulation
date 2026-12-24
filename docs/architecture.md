@@ -14,6 +14,8 @@ web/
   lib/simulation.ts           Monte Carlo engine
   lib/simulation.worker.ts    Worker boundary for simulation runs
   lib/simulation.test.ts      Regression and behavior tests
+  lib/us-share.ts             US result for the two sliders on /watch
+  lib/us-share.worker.ts      Quick then full runs while a slider moves
 ```
 
 ## Runtime flow
@@ -24,6 +26,8 @@ web/
 4. The worker returns compact averages and percentile bands to the page.
 
 The workspace keeps the current editable configuration and the last completed run as separate client state. Inputs visualizes the current ranges, growth, regional weights and deployment windows. Results selects one measure and reporting year, with optional regional detail, distributions and annual data. Advanced edits a separate buffer until Apply. Reruns retain the previous result and its configuration snapshot until the worker completes.
+
+`/watch` tells the same result as a short film: 100 cars, with the robotaxi share of US miles lit red. The thesis result is calculated at build time. After the film, two sliders send their position to `us-share.worker.ts`, which answers with 1,000 draws while a slider moves and the usual 5,000 once it rests. The quick answer is corrected by how far a quick thesis run is from the full one.
 
 The deployed app is static Next.js output plus a browser worker. Vercel serves the page and does not run the Monte Carlo loop on the server.
 
